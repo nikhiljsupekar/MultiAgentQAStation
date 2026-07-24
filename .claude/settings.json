@@ -31,7 +31,15 @@
       "Bash(node _check_cover.cjs)",
       "Bash(gh auth *)",
       "Bash(npm install *)",
-      "Bash(npx playwright *)"
+      "Bash(npx playwright *)",
+      "Bash(curl -s \"https://api.github.com/repos/nikhiljsupekar/MultiAgentQAStation/actions/runs?per_page=2\")",
+      "Bash(curl -s \"https://api.github.com/repos/nikhiljsupekar/MultiAgentQAStation/actions/runs/30108624923/jobs\")",
+      "Bash(curl -sL -w \"\\\\nHTTP_STATUS:%{http_code}\\\\n\" \"https://api.github.com/repos/nikhiljsupekar/MultiAgentQAStation/actions/jobs/89532205856/logs\" -o /tmp_logs.txt)",
+      "Bash(tail -5 /tmp_logs.txt)",
+      "Bash(wc -l /tmp_logs.txt)",
+      "Bash(head -c 500 /tmp_logs.txt)",
+      "Bash(java -version)",
+      "Bash(npx allure-commandline *)"
     ]
   }
 }
