@@ -1,0 +1,26 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(find ~/.claude/skills -maxdepth 2 2>/dev/null; echo \"---project---\"; find \"/c/Users/nikhi/MultiAgentQAStation/.claude/skills\" -maxdepth 2 2>/dev/null)",
+      "Read(//c/Users/nikhi/.claude/**)",
+      "Bash(mkdir -p \"/c/Users/nikhi/MultiAgentQAStation/.claude/skills/multi-agent-qa\")",
+      "Bash(mkdir -p \"/c/Users/nikhi/MultiAgentQAStation/.claude/agents\")",
+      "Bash(npm --version)",
+      "Bash(npm install *)",
+      "Bash(npx playwright *)",
+      "Bash(rm \"/c/Users/nikhi/MultiAgentQAStation/.claude/skills/multi-agent-qa/SKILL.md\")",
+      "mcp__claude_ai_Atlassian_Rovo__getAccessibleAtlassianResources",
+      "mcp__claude_ai_Atlassian_Rovo__getJiraIssue",
+      "mcp__claude_ai_Atlassian_Rovo__getTransitionsForJiraIssue",
+      "mcp__claude_ai_Atlassian_Rovo__transitionJiraIssue",
+      "Bash(node \"C:\\\\Users\\\\nikhi\\\\AppData\\\\Local\\\\Temp\\\\claude\\\\c--Users-nikhi-MultiAgentQAStation\\\\2ed555b7-d447-47da-8023-ef89b5344a8b\\\\scratchpad\\\\inspect-login.js\")",
+      "Bash(node _inspect-login.cjs)",
+      "Bash(node _inspect-saucedemo.cjs)"
+    ],
+    "additionalDirectories": [
+      "C:\\Users\\nikhi\\MultiAgentQAStation\\.claude\\skills",
+      "C:\\Users\\nikhi\\MultiAgentQAStation\\.claude",
+      "C:\\Users\\nikhi\\MultiAgentQAStation\\.claude\\skills\\multi-agent-qa"
+    ]
+  }
+}

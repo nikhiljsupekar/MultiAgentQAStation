@@ -1,0 +1,34 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(mkdir -p /c/Users/nikhi/AppData/Local/Temp/claude/c--Users-nikhi-MultiAgentQAStation/2ed555b7-d447-47da-8023-ef89b5344a8b/scratchpad/fonts)",
+      "Read(//c/Users/nikhi/AppData/Local/Temp/claude/c--Users-nikhi-MultiAgentQAStation/2ed555b7-d447-47da-8023-ef89b5344a8b/scratchpad/**)",
+      "Bash(curl -s -o mono400.woff2 \"https://fonts.gstatic.com/s/ibmplexmono/v20/-F63fjptAgt5VM-kVkqdyU8n1i8q1w.woff2\")",
+      "Bash(curl -s -o mono500.woff2 \"https://fonts.gstatic.com/s/ibmplexmono/v20/-F6qfjptAgt5VM-kVkqdyU8n3twJwlBFgg.woff2\")",
+      "Bash(curl -s -o mono600.woff2 \"https://fonts.gstatic.com/s/ibmplexmono/v20/-F6qfjptAgt5VM-kVkqdyU8n3vAOwlBFgg.woff2\")",
+      "Bash(python \"C:\\\\Users\\\\nikhi\\\\AppData\\\\Local\\\\Temp\\\\claude\\\\c--Users-nikhi-MultiAgentQAStation\\\\2ed555b7-d447-47da-8023-ef89b5344a8b\\\\scratchpad\\\\splice_fonts.py\")",
+      "Bash(node -e ' *)",
+      "Bash(node _make_pdf.cjs)",
+      "Bash(python3 -c ' *)",
+      "Bash(python -c ' *)",
+      "Bash(node _verify_print.cjs)",
+      "Bash(node -e \"console.log\\(require.resolve\\('pdfjs-dist'\\)\\)\")",
+      "Bash(node _render_pdf.cjs)",
+      "Bash(node _measure_pages.cjs)",
+      "Bash(rm -f _make_pdf.cjs _measure_pages.cjs)",
+      "Bash(rm -f _make_pdf.cjs)",
+      "Bash(node _verify_screen.cjs)",
+      "Bash(ls -la \"/c/Users/nikhi/AppData/Local/Temp/claude/c--Users-nikhi-MultiAgentQAStation/2ed555b7-d447-47da-8023-ef89b5344a8b/scratchpad/fonts/\" 2>&1)",
+      "Read(//c/Users/nikhi/AppData/Local/Temp/claude/c--Users-nikhi-MultiAgentQAStation/2ed555b7-d447-47da-8023-ef89b5344a8b/scratchpad/fonts//**)",
+      "Bash(python \"C:\\\\Users\\\\nikhi\\\\AppData\\\\Local\\\\Temp\\\\claude\\\\c--Users-nikhi-MultiAgentQAStation\\\\2ed555b7-d447-47da-8023-ef89b5344a8b\\\\scratchpad\\\\splice_fonts2.py\")",
+      "Bash(node _make_arch_pdf.cjs)",
+      "Bash(node _measure_arch.cjs)",
+      "Bash(node _screenshot_arch.cjs)",
+      "Bash(grep -o '.diagram-wrap svg[^}]*}' \"/c/Users/nikhi/AppData/Local/Temp/claude/c--Users-nikhi-MultiAgentQAStation/2ed555b7-d447-47da-8023-ef89b5344a8b/scratchpad/architecture-print.html\")",
+      "Bash(node _debug_svg.cjs)",
+      "Bash(grep -n \"section.block\" \"/c/Users/nikhi/AppData/Local/Temp/claude/c--Users-nikhi-MultiAgentQAStation/2ed555b7-d447-47da-8023-ef89b5344a8b/scratchpad/architecture-print.html\")",
+      "Bash(rm -f _arch_dia-1.png _arch_dia-2.png _arch_dia-3.png _debug_svg.cjs)",
+      "Bash(node _check_cover.cjs)"
+    ]
+  }
+}

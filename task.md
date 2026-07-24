@@ -1,0 +1,1 @@
+I am a QA manager, I want to create a Multi Agent QA station for a given requirement. The requirement can be supplied under a file of any type.
