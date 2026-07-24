@@ -9,6 +9,7 @@ export default defineConfig({
     ['html', { outputFolder: 'reports/html', open: 'never' }],
     ['json', { outputFile: 'reports/results.json' }],
     ['list'],
+    ['allure-playwright', { outputFolder: 'allure-results', suiteTitle: false }],
   ],
   use: {
     baseURL: process.env.BASE_URL || 'https://www.saucedemo.com',

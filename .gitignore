@@ -3,5 +3,8 @@ test-results/
 reports/html/
 reports/results.json
 playwright-report/
+allure-results/
+allure-report/
+allure-history/
 .env
 *.log

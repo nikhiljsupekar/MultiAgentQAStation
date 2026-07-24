@@ -37,4 +37,8 @@ npm run report
 
 ## CI
 
-`.github/workflows/qa-pipeline.yml` runs the test suite on push/PR to `main` and uploads the Playwright report and QA summary as build artifacts.
+`.github/workflows/qa-pipeline.yml` runs the test suite on push/PR to `main`, uploads the Playwright report and QA summary as build artifacts, and publishes a full **Allure report** (with trend history across runs) to GitHub Pages:
+
+**https://nikhiljsupekar.github.io/MultiAgentQAStation/**
+
+Requires a one-time setup step: after the first CI run creates the `gh-pages` branch, enable it under the repo's **Settings → Pages → Source: Deploy from a branch → `gh-pages`**.

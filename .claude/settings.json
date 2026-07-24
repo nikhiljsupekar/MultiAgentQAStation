@@ -28,7 +28,10 @@
       "Bash(node _debug_svg.cjs)",
       "Bash(grep -n \"section.block\" \"/c/Users/nikhi/AppData/Local/Temp/claude/c--Users-nikhi-MultiAgentQAStation/2ed555b7-d447-47da-8023-ef89b5344a8b/scratchpad/architecture-print.html\")",
       "Bash(rm -f _arch_dia-1.png _arch_dia-2.png _arch_dia-3.png _debug_svg.cjs)",
-      "Bash(node _check_cover.cjs)"
+      "Bash(node _check_cover.cjs)",
+      "Bash(gh auth *)",
+      "Bash(npm install *)",
+      "Bash(npx playwright *)"
     ]
   }
 }
