@@ -1,6 +1,6 @@
 # Multi-Agent QA Station — Architecture
 
-How a Jira story (project `SCRUM`) turns into executed Playwright tests and a QA report, via six agent roles running in a fixed pipeline.
+How a Jira story (project `SCRUM`) turns into executed Playwright tests and a QA report, via seven agent roles running in a fixed pipeline.
 
 ## Pipeline overview
 
@@ -16,7 +16,11 @@ flowchart TD
     C2 --> D["4. Test-Executor Agent"]
     D -->|"failures found"| E["5. Test-Healer Agent"]
     E -->|"fix + re-run (max 2 attempts)"| D
-    D -->|"all resolved or retry cap hit"| F["6. Summary-Reporter Agent"]
+    D -->|"application bug found"| G["6. Bug Creator Agent"]
+    E -->|"application bug found"| G
+    G -->|"files Jira ticket\n(Subtask, parent = Story)"| JBUG(("Jira: Bug ticket"))
+    D -->|"all resolved or retry cap hit"| F["7. Summary-Reporter Agent"]
+    G --> F
     F --> F2["0X-qa-summary-final.md"]
     F -->|"PASS / PASS WITH ISSUES"| JBD(("Jira: Done"))
     F -->|"FAIL / REQUIRES HUMAN REVIEW"| JBR(("Jira: In Review"))
@@ -32,6 +36,7 @@ sequenceDiagram
     participant G as Test-Generator
     participant E as Test-Executor
     participant H as Test-Healer
+    participant B as Bug-Creator
     participant S as Summary-Reporter
 
     J->>A: story in "To Do"
@@ -51,15 +56,22 @@ sequenceDiagram
         H->>H: diagnose root cause, fix the script
         H->>E: re-run healed test (max 2 attempts, then escalate)
     end
+    alt failure classified as Application Bug
+        E->>B: defect details + evidence
+        H->>B: defect details + evidence (APPLICATION_BUG)
+        B->>B: check for existing ticket under the story
+        B->>J: create Bug ticket (Subtask, parent = Story)
+        B->>S: bug ticket key(s)
+    end
     E->>S: final execution results (pass/fail/skip per test)
 
-    S->>S: compile coverage, healing summary, final status
+    S->>S: compile coverage, healing summary, bug tickets, final status
     S->>J: transition to In Review (needs human) or Done (pass)
 ```
 
 ## How execution actually gets started today
 
-There is no separate process per agent yet. One Claude Code session drives all six stages **sequentially**, reading each agent's instruction file (`.claude/agents/*.md`) in turn and acting on it — attempting to dispatch each stage as an independent subagent via the `Agent` tool was tried and is **not currently supported** in this environment (custom agent files aren't picked up as a valid `subagent_type`). So today "six agents" means six distinct instruction sets followed one after another in a single run, not six independently running processes. The diagrams above describe the intended division of responsibility and handoffs, which is what matters for explaining the design — just be accurate with the team that it's currently one orchestrator working through six roles, not six parallel workers.
+There is no separate process per agent yet. One Claude Code session drives all seven stages **sequentially**, reading each agent's instruction file (`.claude/agents/*.md`) in turn and acting on it — attempting to dispatch each stage as an independent subagent via the `Agent` tool was tried and is **not currently supported** in this environment (custom agent files aren't picked up as a valid `subagent_type`). So today "seven agents" means seven distinct instruction sets followed one after another in a single run, not seven independently running processes. The diagrams above describe the intended division of responsibility and handoffs, which is what matters for explaining the design — just be accurate with the team that it's currently one orchestrator working through seven roles, not seven parallel workers.
 
 ## Jira status as the pipeline's state machine
 
@@ -84,6 +96,7 @@ stateDiagram-v2
 | 3 | Test-Generator | `.claude/agents/test-generator.md` | `02-test-cases.md` | `tests/generated/<STORY>/*.spec.ts`, `qa-artifacts/<STORY>/03-test-generation-summary.md` |
 | 4 | Test-Executor | `.claude/agents/test-executor.md` | `tests/generated/<STORY>/*.spec.ts` | Playwright reports (`reports/`), pass/fail results |
 | 5 | Test-Healer | `.claude/agents/test-healer.md` | Failed tests + evidence from Test-Executor | Repaired spec files, healing notes |
-| 6 | Summary-Reporter | `.claude/agents/summary-reporter.md` | Results from all prior stages | `qa-artifacts/<STORY>/0X-qa-summary-final.md`, Jira status transition |
+| 6 | Bug-Creator | `.claude/agents/bugcreator.md` | Application-Bug-classified failures from Test-Executor/Test-Healer | Jira Bug ticket (issue type `Subtask`, `parent` = Story) via Jira MCP |
+| 7 | Summary-Reporter | `.claude/agents/summary-reporter.md` | Results from all prior stages, incl. Bug-Creator ticket keys | `qa-artifacts/<STORY>/0X-qa-summary-final.md`, Jira status transition |
 
 See [`qa-artifacts/SCRUM-1/`](../qa-artifacts/SCRUM-1/) for a real, completed example of every file this pipeline produces for one story.

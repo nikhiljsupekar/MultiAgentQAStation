@@ -78,3 +78,46 @@ jobs:
           name: qa-summary-report
           path: reports/*.md
           retention-days: 14
+
+      - name: Email on successful run
+        if: success()
+        uses: dawidd6/action-send-mail@v3
+        with:
+          server_address: smtp.ethereal.email
+          server_port: 587
+          secure: false
+          username: ${{ secrets.MAIL_USERNAME }}
+          password: ${{ secrets.MAIL_PASSWORD }}
+          from: QA Pipeline <${{ secrets.MAIL_USERNAME }}>
+          to: nikhiljsupekar@gmail.com
+          subject: "✅ QA Pipeline passed — ${{ github.repository }} (${{ github.ref_name }})"
+          body: |
+            The QA Pipeline run completed successfully.
+
+            Repository: ${{ github.repository }}
+            Branch: ${{ github.ref_name }}
+            Commit: ${{ github.sha }}
+            Run: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+            Allure report: https://nikhiljsupekar.github.io/MultiAgentQAStation/
+
+      - name: Email on failure or bugs found
+        if: failure()
+        uses: dawidd6/action-send-mail@v3
+        with:
+          server_address: smtp.ethereal.email
+          server_port: 587
+          secure: false
+          username: ${{ secrets.MAIL_USERNAME }}
+          password: ${{ secrets.MAIL_PASSWORD }}
+          from: QA Pipeline <${{ secrets.MAIL_USERNAME }}>
+          to: nikhiljsupekar@gmail.com
+          subject: "❌ QA Pipeline failed / bugs found — ${{ github.repository }} (${{ github.ref_name }})"
+          body: |
+            The QA Pipeline run failed or reported failing tests.
+
+            Repository: ${{ github.repository }}
+            Branch: ${{ github.ref_name }}
+            Commit: ${{ github.sha }}
+            Run: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+
+            Check the run logs, the Playwright/Allure report, and the SCRUM Jira board for any auto-filed bug tickets.

@@ -1,6 +1,6 @@
 # Multi-Agent QA Station
 
-Turns a Jira story (project `SCRUM`, space "QA Testing") into executed, working Playwright/TypeScript tests and a QA summary report, via a six-agent pipeline.
+Turns a Jira story (project `SCRUM`, space "QA Testing") into executed, working Playwright/TypeScript tests and a QA summary report, via a seven-agent pipeline.
 
 ## Pipeline
 
@@ -9,9 +9,10 @@ Turns a Jira story (project `SCRUM`, space "QA Testing") into executed, working 
 3. **Test-Generator** — generates Playwright + TypeScript spec files from the test cases, tagged `@smoke`/`@regression` for `--grep` filtering.
 4. **Test-Executor** — runs the generated specs.
 5. **Test-Healer** — repairs failing test scripts (assumed broken automation, not product bugs) and re-runs them, capped at 2 attempts.
-6. **Summary-Reporter** — produces the final pass/fail/coverage report and transitions the story to Done or back to In Review.
+6. **Bug-Creator** — for any failure classified as an application defect, files a Jira ticket (issue type `Subtask`, parented to the originating Story — project `SCRUM` has no dedicated `Bug` type) instead of leaving it as just a failed test.
+7. **Summary-Reporter** — produces the final pass/fail/coverage report (including any bug ticket keys filed) and transitions the story to Done or back to In Review.
 
-See [.claude/agents/](.claude/agents/) for the six agent definitions, and [docs/architecture.md](docs/architecture.md) for diagrams of how they hand off to each other and how execution actually gets triggered today.
+See [.claude/agents/](.claude/agents/) for the seven agent definitions, and [docs/architecture.md](docs/architecture.md) for diagrams of how they hand off to each other and how execution actually gets triggered today.
 
 ## Project layout
 
@@ -42,3 +43,19 @@ npm run report
 **https://nikhiljsupekar.github.io/MultiAgentQAStation/**
 
 Requires a one-time setup step: after the first CI run creates the `gh-pages` branch, enable it under the repo's **Settings → Pages → Source: Deploy from a branch → `gh-pages`**.
+
+### Email notifications
+
+The pipeline sends a notification email after every run:
+
+- ✅ on a successful run (tests passed, Allure report published).
+- ❌ on a failed run or reported test failures (check the Jira `SCRUM` board — the Bug Creator Agent may have already filed a ticket for any application defect).
+
+It currently points at a **disposable [Ethereal Email](https://ethereal.email) sandbox account**, not a real mailbox — this is a throwaway test SMTP catcher (no signup needed), used so no real credentials (Gmail or otherwise) sit in the repo. Mail sent this way never reaches `nikhiljsupekar@gmail.com` or any real inbox; to view what was "sent," log in at [ethereal.email/login](https://ethereal.email/login) with the same user/pass as the `MAIL_USERNAME`/`MAIL_PASSWORD` secrets below — each run's email will be sitting in that inbox. Ethereal accounts are session-scoped and can expire; if login stops working, generate a fresh one (`curl -X POST https://api.nodemailer.com/user -H "Content-Type: application/json" -d '{"requestor":"nodemailer","version":"6.9.0"}'`) and update the two secrets.
+
+Set these two repo secrets under **Settings → Secrets and variables → Actions**:
+
+- `MAIL_USERNAME` — the Ethereal test account address.
+- `MAIL_PASSWORD` — the Ethereal test account password.
+
+Without these secrets set, the email steps will fail (they don't block the rest of the pipeline, which already completed by that point). When you're ready for real delivery to your actual inbox, swap `server_address`/`server_port` in `.github/workflows/qa-pipeline.yml` for a real provider (Gmail app password, SendGrid, Mailgun, etc.) and update the two secrets accordingly.

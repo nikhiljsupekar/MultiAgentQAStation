@@ -1,11 +1,11 @@
 ---
 name: multi-agent-qa
-description: Turns a Jira story (project SCRUM, space "QA Testing") into designed, generated, executed, and reported Playwright tests, via a six-agent pipeline. Triggers on requests like "run the multi-agent QA station on SCRUM-2", "/multi-agent-qa SCRUM-3", "process the next story in the QA backlog".
+description: Turns a Jira story (project SCRUM, space "QA Testing") into designed, generated, executed, and reported Playwright tests, via a seven-agent pipeline. Triggers on requests like "run the multi-agent QA station on SCRUM-2", "/multi-agent-qa SCRUM-3", "process the next story in the QA backlog".
 ---
 
 # Multi-Agent QA Station
 
-Orchestrates a Jira story through six agent roles, each defined in its own file under `.claude/agents/`. This skill is the entry point and sequencing logic — it does not duplicate each agent's detailed instructions; read the agent files themselves for that.
+Orchestrates a Jira story through seven agent roles, each defined in its own file under `.claude/agents/`. This skill is the entry point and sequencing logic — it does not duplicate each agent's detailed instructions; read the agent files themselves for that.
 
 ## How this actually executes today
 
@@ -13,19 +13,20 @@ There is no working subagent dispatch for these files in this environment — `A
 
 ## Sequence
 
-Follow these six files in order. Each stage's output is the next stage's input — do not skip a stage or start one before the previous stage's output file exists.
+Follow these seven files in order. Each stage's output is the next stage's input — do not skip a stage or start one before the previous stage's output file exists.
 
 1. `.claude/agents/analysis.md` — reads the Jira story, produces `qa-artifacts/<STORY>/01-requirement-analysis.md`, transitions the story To Do → In Progress.
 2. `.claude/agents/test-case-designer.md` — produces `qa-artifacts/<STORY>/02-test-cases.md`.
 3. `.claude/agents/test-generator.md` — produces `tests/generated/<STORY>/*.spec.ts` and `qa-artifacts/<STORY>/03-test-generation-summary.md`.
 4. `.claude/agents/test-executor.md` — runs the suite, produces results.
 5. `.claude/agents/test-healer.md` — only if step 4 has real failures. Skip straight to step 6 if everything passed.
-6. `.claude/agents/summary-reporter.md` — produces the final `qa-artifacts/<STORY>/0X-qa-summary-final.md` and transitions the Jira story to Done or In Review.
+6. `.claude/agents/bugcreator.md` — only for failures classified as `Application Bug` / `APPLICATION_BUG` by step 4 or step 5. Files a Jira ticket (issue type `Subtask`, parented to the Story) for each confirmed application defect. Skip if no application defects were found.
+7. `.claude/agents/summary-reporter.md` — produces the final `qa-artifacts/<STORY>/0X-qa-summary-final.md`, includes any Bug Creator ticket keys, and transitions the Jira story to Done or In Review.
 
 ## Cross-cutting rules (not owned by any single agent)
 
 - **Retry cap**: steps 4 and 5 may loop at most twice (Executor → Healer → Executor → Healer → Executor) before step 5 must stop attempting fixes and escalate any still-failing test as `REQUIRES_HUMAN_REVIEW` in the final report.
-- **Jira status is the pipeline's state machine**: never pick up a story that isn't sitting in `To Do`. Only the Analysis Agent (step 1) and Summary-Reporter Agent (step 6) transition Jira status — no other stage touches it.
+- **Jira status is the pipeline's state machine**: never pick up a story that isn't sitting in `To Do`. Only the Analysis Agent (step 1) and Summary-Reporter Agent (step 7) transition Jira status — no other stage touches it. The Bug Creator Agent (step 6) only creates tickets/comments; it never transitions any issue.
 - **Target application risk**: before generating automation, confirm the target app is actually reachable by an automated browser (some sites block headless Chromium — this happened on SCRUM-1 with the originally-specified target). If blocked, stop and ask before picking a substitute target; don't silently swap it.
 - **Don't fabricate coverage**: if a described behavior can't be verified against the real target, mark that test case `test.fixme()` with a reason, not a fake passing assertion.
 
