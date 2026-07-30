@@ -46,7 +46,7 @@ npx playwright test --grep @regression   # full pass
 | TC-SCRUM-1-007 | Implemented, **passing** | Adapted to test `locked_out_user`, not the literal 5-attempt policy |
 | TC-SCRUM-1-008 | `test.skip()` | Not testable on this target at all — no time-based unlock exists |
 | TC-SCRUM-1-009 | `test.fixme()` | No dynamic threshold exists on this target |
-| TC-SCRUM-1-010 | `test.fixme()` | Same as above |
+| TC-SCRUM-1-010 | Implemented, **failing (confirmed application defect, [SCRUM-7](https://nikhiljsupekar.atlassian.net/browse/SCRUM-7))** | Re-enabled from `test.fixme()` on 2026-07-30 to verify the literal AC4 threshold with `standard_user`; the app never locks the account after 5 failed attempts. Filed by the Bug Creator Agent. |
 
 ## Created / Modified Files
 
