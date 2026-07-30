@@ -14,6 +14,8 @@ Turns a Jira story (project `SCRUM`, space "QA Testing") into executed, working 
 
 See [.claude/agents/](.claude/agents/) for the seven agent definitions, and [docs/architecture.md](docs/architecture.md) for diagrams of how they hand off to each other and how execution actually gets triggered today.
 
+![Live pipeline flow](docs/pipeline-flow.gif)
+
 ## Project layout
 
 - `qa-artifacts/<JIRA-STORY-ID>/` — the pipeline's per-story working output, one numbered file per stage:
