@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Master Test Plan — E-Commerce QA Automation (TP-SCRUM-MASTER)</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  :root{
+    --ink:#1a2233; --sub:#54607a; --line:#dde3ee; --bg:#ffffff; --panel:#f6f8fc;
+    --accent:#2054c9; --accent-ink:#0f2f73;
+    --banner-1:#1d4fc4; --banner-2:#0b2a63;
+    --ok-bg:#e4f7ea; --ok-ink:#186a3a; --ok-line:#a9e3bb;
+    --warn-bg:#fff6dd; --warn-ink:#8a5a00; --warn-line:#f2d382;
+    --bad-bg:#fdeaea; --bad-ink:#a3231f; --bad-line:#f3b8b6;
+    --info-bg:#e8f0ff; --info-ink:#1e429f; --info-line:#c1d5fb;
+    --neutral-bg:#eef1f6; --neutral-ink:#48526b; --neutral-line:#d7dceb;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --ink:#e7ecf7; --sub:#a7b0c6; --line:#2b3550; --bg:#0f1424; --panel:#161d33;
+      --accent:#6f9bff; --accent-ink:#c7d8ff;
+      --ok-bg:#123321; --ok-ink:#7be0a0; --ok-line:#1f5c37;
+      --warn-bg:#3a2c05; --warn-ink:#f0c455; --warn-line:#6b5312;
+      --bad-bg:#3a1414; --bad-ink:#ff9d98; --bad-line:#6b2320;
+      --info-bg:#101d3b; --info-ink:#9ec0ff; --info-line:#243863;
+      --neutral-bg:#1a2138; --neutral-ink:#b7c0d8; --neutral-line:#2b3550;
+    }
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font:15px/1.6 -apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;
+  }
+  .wrap{max-width:920px; margin:0 auto; padding:40px 28px 80px}
+  header.cover{
+    border-radius:14px; padding:36px 32px; margin-bottom:36px;
+    background:linear-gradient(135deg,var(--banner-1) 0%, var(--banner-2) 100%);
+    color:#fff;
+  }
+  header.cover .eyebrow{font-size:12.5px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:#fff; opacity:.95; margin:0 0 8px}
+  header.cover h1{margin:0 0 8px; font-size:26px; line-height:1.3}
+  header.cover .subtitle{margin:0; font-size:13.5px; opacity:.9}
+  header.cover .meta{display:flex; flex-wrap:wrap; gap:18px; font-size:13.5px; opacity:.95; margin-top:16px}
+  header.cover .meta b{display:block; font-size:15px}
+  nav.toc{background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:18px 22px; margin-bottom:34px}
+  nav.toc h2{font-size:13px; text-transform:uppercase; letter-spacing:.06em; color:var(--sub); margin:0 0 10px}
+  nav.toc ol{margin:0; padding-left:20px; columns:2; gap:24px}
+  nav.toc li{margin-bottom:6px; font-size:13.5px}
+  nav.toc a{color:var(--accent-ink); text-decoration:none}
+  section{margin-bottom:38px}
+  section h2{
+    font-size:19px; margin:0 0 6px; padding-bottom:10px; border-bottom:2px solid var(--accent);
+    color:var(--ink);
+  }
+  section h2 .num{color:var(--accent); margin-right:8px}
+  h3{font-size:15.5px; margin:22px 0 8px; color:var(--ink)}
+  p{color:var(--ink); margin:8px 0}
+  .lead{color:var(--sub)}
+  table{width:100%; border-collapse:collapse; margin:12px 0 4px; font-size:13.5px}
+  th,td{text-align:left; padding:9px 10px; border-bottom:1px solid var(--line); vertical-align:top}
+  th{background:var(--panel); color:var(--sub); font-weight:600; font-size:12px; text-transform:uppercase; letter-spacing:.03em}
+  tr:last-child td{border-bottom:none}
+  .badge{
+    display:inline-block; padding:2px 9px; border-radius:99px; font-size:11.5px; font-weight:600;
+    border:1px solid transparent; white-space:nowrap;
+  }
+  .badge.todo{background:var(--neutral-bg); color:var(--neutral-ink); border-color:var(--neutral-line)}
+  .badge.progress{background:var(--warn-bg); color:var(--warn-ink); border-color:var(--warn-line)}
+  .badge.review{background:var(--info-bg); color:var(--info-ink); border-color:var(--info-line)}
+  .badge.done{background:var(--ok-bg); color:var(--ok-ink); border-color:var(--ok-line)}
+  .badge.high{background:var(--bad-bg); color:var(--bad-ink); border-color:var(--bad-line)}
+  .badge.med{background:var(--warn-bg); color:var(--warn-ink); border-color:var(--warn-line)}
+  .badge.low{background:var(--ok-bg); color:var(--ok-ink); border-color:var(--ok-line)}
+  .note{
+    background:var(--info-bg); border:1px solid var(--info-line); color:var(--info-ink);
+    border-radius:8px; padding:10px 14px; font-size:13.5px; margin:10px 0;
+  }
+  .pending{color:var(--sub); font-style:italic}
+  ul{margin:8px 0; padding-left:22px}
+  li{margin-bottom:4px}
+  code{background:var(--panel); padding:1px 5px; border-radius:4px; font-size:12.5px}
+  footer{margin-top:50px; padding-top:18px; border-top:1px solid var(--line); color:var(--sub); font-size:12.5px}
+  @media print{
+    body{background:#fff}
+    header.cover{background:linear-gradient(135deg,var(--banner-1) 0%, var(--banner-2) 100%) !important; -webkit-print-color-adjust:exact; print-color-adjust:exact}
+    .badge{-webkit-print-color-adjust:exact; print-color-adjust:exact}
+    section{break-inside:avoid-page}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="cover">
+  <p class="eyebrow">IEEE 829-Aligned Master Test Plan</p>
+  <h1>Master Test Plan — E-Commerce QA Automation</h1>
+  <p class="subtitle"><code style="background:rgba(255,255,255,.18);color:#fff">TP-SCRUM-MASTER</code> &nbsp;·&nbsp; Jira <code style="background:rgba(255,255,255,.18);color:#fff">SCRUM</code> ("QA Testing" space)</p>
+  <div class="meta">
+    <div><b>v1.2</b>Version</div>
+    <div><b>2026-08-03</b>Last Updated</div>
+    <div><b>7</b>Jira Issues On Board</div>
+    <div><b>6</b>Stories In Scope</div>
+    <div><b>Test Plan Agent</b>Produced By</div>
+  </div>
+</header>
+
+<nav class="toc">
+  <h2>Contents</h2>
+  <ol>
+    <li><a href="#admin">Administrative Overview</a></li>
+    <li><a href="#boundaries">Boundaries &amp; Objectives</a></li>
+    <li><a href="#strategy">Testing Strategy</a></li>
+    <li><a href="#criteria">Operational Criteria</a></li>
+    <li><a href="#resources">Resource &amp; Environment Logistics</a></li>
+    <li><a href="#execution">Execution &amp; Risk Management</a></li>
+    <li><a href="#revisions">Revision History</a></li>
+  </ol>
+</nav>
+
+<section id="admin">
+  <h2><span class="num">1.</span>Administrative Overview</h2>
+
+  <h3>Test Plan ID &amp; Title</h3>
+  <p><code>TP-SCRUM-MASTER</code> — <b>"Master Test Plan — E-Commerce QA Automation"</b> — <b>v1.2</b>, last updated <b>2026-08-03</b>. One master plan, refreshed at the start of every pipeline run against the live Jira board (see <a href="#revisions">Revision History</a>).</p>
+
+  <h3>Introduction</h3>
+  <p>This plan governs QA for the applications under test driven by the Jira <code>SCRUM</code> project ("QA Testing" space): a set of e-commerce user-journey stories — login, registration, dashboard, cart, checkout, and logout. The stories were originally written against <code>demo.nopcommerce.com</code>, but that target blocks headless/automated browsers, so processed stories have each been re-pointed at a reachable public demo target (see <a href="#resources">Environmental Needs</a>). Testing is performed by an eight-agent AI pipeline: this Test Plan Agent runs first against the whole board, followed by a seven-stage per-story pipeline (Analysis → Test Case Design → Test Generation → Execution → Healing → Bug Filing → Summary Reporting).</p>
+
+  <h3>Approvals</h3>
+  <table>
+    <tr><th>Role</th><th>Name</th><th>Status</th><th>Date</th></tr>
+    <tr><td>QA Lead</td><td class="pending">TBD</td><td><span class="badge todo">Pending</span></td><td class="pending">—</td></tr>
+    <tr><td>Product Owner</td><td class="pending">TBD</td><td><span class="badge todo">Pending</span></td><td class="pending">—</td></tr>
+    <tr><td>Engineering Lead</td><td class="pending">TBD</td><td><span class="badge todo">Pending</span></td><td class="pending">—</td></tr>
+  </table>
+  <p class="note">No approvals have been recorded yet. This plan is regenerated automatically; recorded approvals will be carried forward across future revisions once signed off.</p>
+</section>
+
+<section id="boundaries">
+  <h2><span class="num">2.</span>Boundaries &amp; Objectives</h2>
+
+  <h3>Test Items</h3>
+  <table>
+    <tr><th>ID</th><th>Title</th><th>Type</th><th>Priority</th><th>Status</th><th>Analyzed Locally?</th></tr>
+    <tr><td>SCRUM-1</td><td>User can log in with valid credentials</td><td>Story</td><td>High</td><td><span class="badge review">In Review</span></td><td>Yes — full pipeline run</td></tr>
+    <tr><td>SCRUM-2</td><td>New user can create an account</td><td>Story</td><td>High</td><td><span class="badge review">In Review</span></td><td>Yes — full pipeline run</td></tr>
+    <tr><td>SCRUM-3</td><td>User can view their personalized dashboard after login</td><td>Story</td><td>Medium</td><td><span class="badge todo">To Do</span></td><td>Jira only — not yet analyzed</td></tr>
+    <tr><td>SCRUM-4</td><td>User can add a product to the cart</td><td>Story</td><td>Highest</td><td><span class="badge todo">To Do</span></td><td>Jira only — not yet analyzed</td></tr>
+    <tr><td>SCRUM-5</td><td>User can complete checkout with a valid payment method</td><td>Story</td><td>Highest</td><td><span class="badge todo">To Do</span></td><td>Jira only — not yet analyzed</td></tr>
+    <tr><td>SCRUM-6</td><td>User can log out of their account</td><td>Story</td><td>Medium</td><td><span class="badge todo">To Do</span></td><td>Jira only — not yet analyzed</td></tr>
+  </table>
+  <p class="note"><b>SCRUM-7</b> — "[BUG] Account is never locked after 5 consecutive failed login attempts (AC4)" is a <code>Subtask</code> filed by the Bug Creator Agent against SCRUM-1, not an independent test item. It is tracked under <a href="#execution">Risks &amp; Contingencies</a> instead.</p>
+
+  <h3>Features In-Scope</h3>
+  <ul>
+    <li><b>SCRUM-1 (Login):</b> valid-credential login and redirect; invalid-password and unregistered-email error handling; 5-attempt lockout with 15-minute cooldown; masked password field with show/hide toggle.</li>
+    <li><b>SCRUM-2 (Registration):</b> valid signup; duplicate-email rejection; password-confirmation mismatch handling; email format validation; Terms &amp; Conditions gating before signup is enabled.</li>
+    <li><b>SCRUM-3 (Dashboard):</b> post-login account overview — user name, last 5 orders, balance/points, empty-order state, 3-second load budget, unauthenticated redirect. <span class="pending">(scope as written in Jira — not yet verified against a live target.)</span></li>
+    <li><b>SCRUM-4 (Cart):</b> add-to-cart flow, out-of-stock handling, quantity increment on repeat add, cart persistence across navigation, over-stock validation. <span class="pending">(scope as written in Jira — not yet verified.)</span></li>
+    <li><b>SCRUM-5 (Checkout):</b> successful payment and confirmation; declined/invalid card handling; totals/tax/shipping accuracy; duplicate-submission protection; 10-minute payment-page session timeout. <span class="pending">(scope as written in Jira — not yet verified.)</span></li>
+    <li><b>SCRUM-6 (Logout):</b> session termination and redirect; no cached authenticated pages via back-button after logout; logout accessible from every authenticated page; cart-retention behavior on logout flagged for team clarification. <span class="pending">(scope as written in Jira — not yet verified.)</span></li>
+  </ul>
+
+  <h3>Features Out-of-Scope</h3>
+  <ul>
+    <li>Performance/load testing, security/penetration testing, and cross-browser coverage beyond the configured Chromium desktop project — none are called for by the current acceptance criteria.</li>
+    <li>Real email delivery verification (SCRUM-2 AC1's "confirmation email is sent") — no mailbox-testing tooling is wired into the pipeline; this remains manual-only (TC-SCRUM-2-008).</li>
+    <li>Real-time waits for time-based behavior (SCRUM-1's literal 15-minute lockout expiry, TC-SCRUM-1-008) — impractical in a normal CI run; manual/scheduled verification only.</li>
+    <li>Real payment-gateway processing for SCRUM-5 — testing is limited to UI-level validation against whatever the target demo site actually accepts, not a live payment processor.</li>
+    <li><b>Known target limitations already confirmed for processed stories</b> (not gaps in this plan's scope, but confirmed absent on the current substitute targets, carried here for visibility): saucedemo.com has no dynamic failed-attempt lockout and no distinct wrong-password/unregistered-email error text (SCRUM-1, AC2–AC5 partially unverifiable — see SCRUM-7); automationexercise.com enforces no password-complexity policy and has no password-confirmation field or Terms &amp; Conditions checkbox (SCRUM-2, AC1/AC3/AC5 partially unverifiable).</li>
+  </ul>
+
+  <h3>Test Objectives</h3>
+  <ul>
+    <li>100% of designed test cases traceable to an acceptance criterion, with gaps explicitly documented rather than silently skipped.</li>
+    <li>Zero unresolved <code>Application Bug</code> failures at each story's exit — either fixed, filed to Jira (as with SCRUM-7), or explicitly accepted by human review.</li>
+    <li>All target-reachability and feature-mismatch risks (bot-blocking, missing functionality on substitute demo targets) surfaced before automation is generated, not discovered mid-run.</li>
+  </ul>
+</section>
+
+<section id="strategy">
+  <h2><span class="num">3.</span>Testing Strategy</h2>
+
+  <h3>Approach</h3>
+  <p>AI-assisted, pipeline-driven testing. On every invocation, the <b>Test Plan Agent</b> refreshes this document from the live Jira board first. Then, for the requested story, seven stages run in sequence: <b>Analysis</b> (requirement/AC breakdown) → <b>Test Case Designer</b> (positive/negative/edge/boundary case design) → <b>Test Generator</b> (Playwright/TypeScript automation) → <b>Test Executor</b> (execution against the configured target) → <b>Test Healer</b> (root-cause analysis and automation-only fixes, capped at 2 retries) → <b>Bug Creator</b> (files a Jira <code>Subtask</code> for any confirmed application defect) → <b>Summary Reporter</b> (final coverage/status report, transitions the Jira story). Failures that survive two healing attempts are escalated as <code>REQUIRES_HUMAN_REVIEW</code> rather than silently retried further.</p>
+
+  <h3>Testing Levels &amp; Types</h3>
+  <ul>
+    <li><b>Functional, UI-level</b> — Playwright against a real browser (Chromium desktop only, per <code>playwright.config.ts</code>).</li>
+    <li><b>Smoke (<code>@smoke</code>)</b> — one core happy-path case per story, for fast build gating.</li>
+    <li><b>Regression (<code>@regression</code>)</b> — the full automatable suite per story.</li>
+    <li><b>Edge &amp; boundary</b> — empty-field handling, exact-threshold behavior (e.g. 4th vs. 5th failed login), included per story where applicable.</li>
+    <li><b>Not covered</b> — performance/load, security, accessibility (beyond incidental), multi-browser/device matrices, real email or payment-gateway integration. See <a href="#boundaries">Features Out-of-Scope</a>.</li>
+  </ul>
+</section>
+
+<section id="criteria">
+  <h2><span class="num">4.</span>Operational Criteria</h2>
+  <table>
+    <tr><th style="width:18%">Criteria</th><th>Definition</th></tr>
+    <tr><td>Entry</td><td>Story is in Jira <code>To Do</code> and gets transitioned to <code>In Progress</code> by the Analysis Agent; a completed requirement analysis and designed test cases exist before automation generation begins.</td></tr>
+    <tr><td>Exit</td><td>All <code>@smoke</code> and <code>@regression</code> cases for the story have been executed; no unresolved <code>Application Bug</code> failures remain unfiled; acceptance-criteria coverage is documented (including any partial/unverifiable criteria) in the final QA summary.</td></tr>
+    <tr><td>Suspension</td><td>The target environment is unreachable or actively blocking automated browsers (occurred twice already — <code>demo.nopcommerce.com</code> blocked both SCRUM-1 and SCRUM-2's original target); a blocking defect prevents further meaningful execution.</td></tr>
+    <tr><td>Resumption</td><td>A reachable substitute target is confirmed and accepted by human review (as done for SCRUM-1 → saucedemo.com and SCRUM-2 → automationexercise.com), or the blocking defect is resolved/triaged.</td></tr>
+  </table>
+</section>
+
+<section id="resources">
+  <h2><span class="num">5.</span>Resource &amp; Environment Logistics</h2>
+
+  <h3>Environmental Needs</h3>
+  <ul>
+    <li><b>Automation stack:</b> Playwright <code>1.61.1</code> (<code>@playwright/test</code> <code>^1.48.0</code> pinned in <code>package.json</code>), Node <code>v24.12.0</code>, TypeScript <code>^5.6.0</code>.</li>
+    <li><b>Browser matrix:</b> Chromium desktop only (<code>devices['Desktop Chrome']</code>), per <code>playwright.config.ts</code>. No Firefox/WebKit/mobile projects configured.</li>
+    <li><b>Default base URL:</b> <code>https://www.saucedemo.com</code> (<code>playwright.config.ts</code>), overridden per story via <code>BASE_URL</code> where the default doesn't match the story's actual target — SCRUM-2's suite runs against <code>https://www.automationexercise.com</code> instead.</li>
+    <li><b>Per-story target status:</b> SCRUM-1 → saucedemo.com (confirmed reachable). SCRUM-2 → automationexercise.com (confirmed reachable). SCRUM-3–6 → target not yet confirmed; originally-specified <code>demo.nopcommerce.com</code> is known bot-blocked and will need a substitute decided before automation begins, per the pipeline's target-application-risk rule.</li>
+    <li><b>Test accounts:</b> SCRUM-1 needs a dedicated, disposable account for lockout testing (must not be shared). SCRUM-2 needs disposable email addresses per registration run.</li>
+    <li><b>Reporting/output:</b> Playwright HTML report (<code>reports/html</code>), JSON results (<code>reports/results.json</code>), Allure results (<code>allure-results/</code>).</li>
+    <li><b>Jira:</b> Cloud site <code>nikhiljsupekar.atlassian.net</code>, project <code>SCRUM</code>, accessed via Atlassian MCP.</li>
+  </ul>
+
+  <h3>Staffing &amp; Training</h3>
+  <p>Execution is performed by eight specialized AI agents (below); no additional headcount is required to run the pipeline itself. A human QA/engineering reviewer is needed for: approving this plan, deciding on substitute targets when the specified one is unreachable, and resolving every <code>REQUIRES_HUMAN_REVIEW</code> escalation (two open so far — see <a href="#execution">Risks</a>).</p>
+
+  <h3>Roles &amp; Responsibilities</h3>
+  <table>
+    <tr><th>Role</th><th>Responsibility</th></tr>
+    <tr><td>Test Plan Agent</td><td>Maintains this master plan from the full Jira board, before any per-story work starts.</td></tr>
+    <tr><td>Analysis Agent</td><td>Reads the Jira story and acceptance criteria, produces the structured requirement analysis, transitions the story to In Progress.</td></tr>
+    <tr><td>Test Case Designer Agent</td><td>Converts the analysis into positive/negative/edge/boundary test cases with full AC traceability.</td></tr>
+    <tr><td>Test Generator Agent</td><td>Converts automatable test cases into Playwright/TypeScript specs.</td></tr>
+    <tr><td>Test Executor Agent</td><td>Runs the suite, captures evidence, classifies failures.</td></tr>
+    <tr><td>Test Healer Agent</td><td>Root-causes failures, fixes genuine automation bugs (never product behavior), escalates application defects.</td></tr>
+    <tr><td>Bug Creator Agent</td><td>Files a Jira Subtask for each confirmed application defect, parented to the originating story.</td></tr>
+    <tr><td>Summary Reporter Agent</td><td>Produces the final per-story QA summary and transitions the story to Done or In Review.</td></tr>
+    <tr><td>Human Reviewer</td><td>Approves this plan; decides on substitute targets and open <code>REQUIRES_HUMAN_REVIEW</code> items.</td></tr>
+  </table>
+</section>
+
+<section id="execution">
+  <h2><span class="num">6.</span>Execution &amp; Risk Management</h2>
+
+  <h3>Schedule &amp; Milestones</h3>
+  <table>
+    <tr><th>Story</th><th>Current Status</th><th>Milestone</th><th>Date</th></tr>
+    <tr><td>SCRUM-1</td><td><span class="badge review">In Review</span></td><td>Full pipeline complete, 1 defect filed (SCRUM-7), awaiting human review</td><td class="pending">Not specified in Jira — confirm with Scrum Master</td></tr>
+    <tr><td>SCRUM-2</td><td><span class="badge review">In Review</span></td><td>Full pipeline complete, 0 defects, awaiting human review on target gaps</td><td class="pending">Not specified in Jira — confirm with Scrum Master</td></tr>
+    <tr><td>SCRUM-3</td><td><span class="badge todo">To Do</span></td><td>Not started</td><td class="pending">Not specified in Jira — confirm with Scrum Master</td></tr>
+    <tr><td>SCRUM-4</td><td><span class="badge todo">To Do</span></td><td>Not started</td><td class="pending">Not specified in Jira — confirm with Scrum Master</td></tr>
+    <tr><td>SCRUM-5</td><td><span class="badge todo">To Do</span></td><td>Not started</td><td class="pending">Not specified in Jira — confirm with Scrum Master</td></tr>
+    <tr><td>SCRUM-6</td><td><span class="badge todo">To Do</span></td><td>Not started</td><td class="pending">Not specified in Jira — confirm with Scrum Master</td></tr>
+  </table>
+
+  <h3>Test Deliverables</h3>
+  <ul>
+    <li><code>qa-artifacts/&lt;STORY&gt;/</code> — requirement analysis, test case design, generation summary, and QA summary per story.</li>
+    <li><code>tests/generated/&lt;STORY&gt;/*.spec.ts</code> — Playwright automation, plus shared page objects and fixtures.</li>
+    <li><code>reports/</code> — Playwright HTML/JSON execution reports; <code>allure-results/</code> — Allure results.</li>
+    <li>Jira bug tickets for confirmed application defects (e.g. SCRUM-7).</li>
+    <li>This document — <code>docs/test-plan.html</code> / <code>docs/test-plan.pdf</code>.</li>
+  </ul>
+
+  <h3>Risks &amp; Contingencies</h3>
+  <table>
+    <tr><th style="width:26%">Risk</th><th>Severity</th><th>Mitigation</th></tr>
+    <tr>
+      <td>Originally-specified target (<code>demo.nopcommerce.com</code>) blocks headless/automated browsers — confirmed on both SCRUM-1 and SCRUM-2.</td>
+      <td><span class="badge high">High</span></td>
+      <td>Pipeline rule requires confirming target reachability before generating automation; stop and ask before silently swapping targets. SCRUM-1 and SCRUM-2 already re-pointed to saucedemo.com / automationexercise.com respectively with human confirmation.</td>
+    </tr>
+    <tr>
+      <td>Public demo targets don't implement every acceptance criterion (no dynamic lockout on saucedemo.com — filed as <a href="https://nikhiljsupekar.atlassian.net/browse/SCRUM-7">SCRUM-7</a>; no password policy/T&amp;C/confirmation field on automationexercise.com).</td>
+      <td><span class="badge high">High</span></td>
+      <td>Unverifiable criteria are never marked as passing — cases are held as <code>test.fixme()</code> with a reason, application defects are filed to Jira, and both stories are flagged <code>REQUIRES_HUMAN_REVIEW</code> pending a target/AC decision.</td>
+    </tr>
+    <tr>
+      <td>SCRUM-3–6 have no confirmed reachable target yet; may hit the same bot-blocking issue as SCRUM-1/2.</td>
+      <td><span class="badge med">Medium</span></td>
+      <td>Confirm reachability during each story's Analysis stage before test generation, per the pipeline's target-application-risk rule; reuse an already-validated target (saucedemo.com/automationexercise.com) where the story's domain overlaps.</td>
+    </tr>
+    <tr>
+      <td>Public demo sites are shared, mutable state — data can be reset or altered by other users, risking flaky results outside the team's control.</td>
+      <td><span class="badge med">Medium</span></td>
+      <td>Use dedicated/disposable test accounts for stateful flows (e.g. lockout testing) rather than shared demo accounts.</td>
+    </tr>
+    <tr>
+      <td>Real-time waits (e.g. SCRUM-1's literal 15-minute lockout expiry) are impractical to automate in CI.</td>
+      <td><span class="badge low">Low</span></td>
+      <td>Carried as manual/scheduled verification (TC-SCRUM-1-008) rather than blocking the automated suite.</td>
+    </tr>
+  </table>
+</section>
+
+<section id="revisions">
+  <h2><span class="num">7.</span>Revision History</h2>
+  <table>
+    <tr><th style="width:12%">Version</th><th style="width:16%">Date</th><th>Change</th></tr>
+    <tr>
+      <td>v1.2</td>
+      <td>2026-08-03</td>
+      <td>Renamed the document headline from the raw ID form ("TP-SCRUM-MASTER — QA Testing Project (Jira SCRUM)") to a human-readable title, "Master Test Plan — E-Commerce QA Automation", per user request. The <code>TP-SCRUM-MASTER</code> ID and Jira <code>SCRUM</code> reference are retained as a subtitle line below the headline and in this section, not removed.</td>
+    </tr>
+    <tr>
+      <td>v1.1</td>
+      <td>2026-08-03</td>
+      <td>Fixed the "IEEE 829-Aligned Master Test Plan" cover label going low-contrast/unreadable in dark mode — the banner background was pinned to the theme-adaptive <code>--accent</code>/<code>--accent-ink</code> variables, which lighten for dark-mode text elsewhere on the page and washed out the white banner text. Banner now uses fixed <code>--banner-1</code>/<code>--banner-2</code> colors independent of theme, in both screen and print CSS.</td>
+    </tr>
+    <tr>
+      <td>v1.0</td>
+      <td>2026-08-03</td>
+      <td>Initial master plan created by the Test Plan Agent (Stage 0), from a full scan of the Jira <code>SCRUM</code> board (7 issues: SCRUM-1–6 stories + SCRUM-7 filed defect). Layered in existing local analysis for SCRUM-1 and SCRUM-2, which have completed a full pipeline run; SCRUM-3–6 scoped directly from Jira only.</td>
+    </tr>
+  </table>
+</section>
+
+<footer>
+  Generated by the Test Plan Agent (<code>.claude/agents/test-planner.md</code>) — Multi-Agent QA Station. Source data: Jira project <code>SCRUM</code> ("QA Testing"), <code>qa-artifacts/</code>, <code>playwright.config.ts</code>.
+</footer>
+
+</div>
+</body>
+</html>

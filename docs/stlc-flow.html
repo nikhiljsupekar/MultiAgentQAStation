@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Phases of STLC Model — Multi-Agent QA Station</title>
+<style>
+  :root{
+    --bg-top:#eaf1ff; --bg-bottom:#ffffff;
+    --ink:#16265c; --sub:#5a6a94; --faint:#93a1c4;
+    --ring-idle-op:1; --shadow: rgba(20,40,110,0.18);
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0;
+    background:linear-gradient(180deg, var(--bg-top) 0%, var(--bg-bottom) 60%);
+    font-family:-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+    color:var(--ink);
+    overflow:hidden;
+  }
+  .stage{position:relative; width:100%; height:100vh; min-height:700px}
+
+  header{position:absolute; top:0; left:0; right:0; text-align:center; padding:38px 20px 0; z-index:5}
+  .eyebrow{
+    font-size:12px; font-weight:700; letter-spacing:.16em; text-transform:uppercase;
+    color:#3E63C9; margin:0 0 10px;
+  }
+  h1{
+    margin:0 0 8px; font-weight:800; letter-spacing:-.01em;
+    font-size:clamp(28px, 4vw, 42px); color:#1B3A78;
+  }
+  .subtitle{margin:0; font-size:14px; color:var(--sub)}
+
+  svg.flow{position:absolute; inset:0; width:100%; height:100%; z-index:2}
+  .ring{fill:none; stroke-linecap:round; transition:stroke-width .45s ease, filter .45s ease, opacity .45s ease}
+  .ring.idle{opacity:.55}
+  .ring.active{filter:drop-shadow(0 0 10px var(--glow))}
+
+  #nodesLayer{position:absolute; inset:0; z-index:3; pointer-events:none}
+  .node-label{
+    position:absolute; transform:translate(-50%,-50%);
+    width:150px; text-align:center; font-weight:700; font-size:15.5px; line-height:1.28;
+    color:#1B3A78; transition:opacity .4s ease, transform .4s ease;
+  }
+  .node-label .n{
+    display:inline-flex; align-items:center; justify-content:center;
+    width:22px; height:22px; border-radius:50%; background:#fff; border:1.5px solid #c9d5f2;
+    font-size:11px; font-family:ui-monospace,'IBM Plex Mono',monospace; font-weight:700; color:var(--sub);
+    margin-bottom:6px; transition:all .4s ease;
+  }
+  .node.active .node-label .n{border-color:var(--glow); color:var(--glow); box-shadow:0 0 0 4px color-mix(in srgb, var(--glow) 18%, transparent)}
+
+  .caption{
+    position:absolute; transform:translate(-50%,-50%);
+    width:190px; text-align:center;
+    font-size:11.5px; color:var(--sub); line-height:1.5;
+    opacity:.85; transition:opacity .4s ease, color .4s ease;
+  }
+  .caption b{display:block; color:var(--ink); font-size:12px; font-weight:700}
+  .caption code{
+    display:inline-block; margin-top:2px; font-family:ui-monospace,'IBM Plex Mono',monospace;
+    font-size:10.5px; background:#eef2fc; border:1px solid #dde5f8; border-radius:4px; padding:1px 6px;
+    color:#3E5FC4;
+  }
+  .node.active .caption{opacity:1}
+  .node.active .caption b{color:var(--glow)}
+
+  .badge-done{
+    position:absolute; transform:translate(-50%,-50%); opacity:0; transition:opacity .5s ease;
+    width:34px; height:34px; border-radius:50%; background:#5CC24E; display:flex; align-items:center; justify-content:center;
+    box-shadow:0 4px 14px rgba(92,194,78,.45);
+  }
+  .badge-done.show{opacity:1}
+  .badge-done svg{width:16px; height:16px}
+
+  footer{
+    position:absolute; bottom:22px; left:0; right:0; z-index:5;
+    display:flex; justify-content:center; gap:10px; align-items:center;
+    font-family:ui-monospace,'IBM Plex Mono',monospace; font-size:11px; color:var(--faint); letter-spacing:.04em;
+  }
+  footer .dot{width:5px; height:5px; border-radius:50%; background:var(--faint)}
+
+  .reduced-note{display:none; position:absolute; bottom:56px; left:0; right:0; text-align:center; font-size:11.5px; color:var(--sub); z-index:5}
+  @media (prefers-reduced-motion: reduce){ .reduced-note{display:block} }
+</style>
+</head>
+<body>
+
+<div class="stage">
+  <header>
+    <p class="eyebrow">Software Testing Life Cycle</p>
+    <h1>Phases of STLC Model</h1>
+    <p class="subtitle">Mapped onto the Multi-Agent QA Station — Jira <b>SCRUM</b> · "QA Testing" project</p>
+  </header>
+
+  <svg class="flow" id="flowSvg" viewBox="0 0 1150 640" preserveAspectRatio="xMidYMid meet">
+    <defs id="markerDefs"></defs>
+  </svg>
+
+  <div id="nodesLayer"></div>
+
+  <div class="reduced-note">Animation paused — reduced motion is enabled. Flow: Requirement Analysis → Test Planning → Test Case Development → Test Environment Setup → Test Execution → Test Cycle Closure.</div>
+
+  <footer>
+    <span>6 STLC Phases</span><span class="dot"></span>
+    <span>8 Pipeline Agents</span><span class="dot"></span>
+    <span id="clock">00:00</span>
+  </footer>
+</div>
+
+<script>
+(function () {
+  var NS = 'http://www.w3.org/2000/svg';
+  var svg = document.getElementById('flowSvg');
+  var defs = document.getElementById('markerDefs');
+  var nodesLayer = document.getElementById('nodesLayer');
+  var clockEl = document.getElementById('clock');
+  var VB_W = 1150, VB_H = 640;
+  var R = 88;
+
+  // Six STLC phases, positioned as an interlocking zig-zag chain (top/bottom alternating),
+  // each mapped onto the real agent + artifact this project produces for that phase.
+  var NODES = [
+    { x: 170, y: 280, color: '#3E5FC4', phase: 'Requirement\nAnalysis',    agent: 'Analysis Agent',        artifact: '01-requirement-analysis.md' },
+    { x: 320, y: 420, color: '#2C86C4', phase: 'Test\nPlanning',           agent: 'Test Plan Agent',       artifact: 'docs/test-plan.html' },
+    { x: 470, y: 280, color: '#1FA6A0', phase: 'Test Case\nDevelopment',   agent: 'Test Case Designer',    artifact: '02-test-cases.md' },
+    { x: 620, y: 420, color: '#3BB57C', phase: 'Test\nEnvironment Setup',  agent: 'Test Generator Agent',  artifact: 'tests/generated/*.spec.ts' },
+    { x: 770, y: 280, color: '#5CC24E', phase: 'Test\nExecution',         agent: 'Executor → Healer → Bug Creator', artifact: 'reports/ · Jira Subtask' },
+    { x: 920, y: 420, color: '#83CB3F', phase: 'Test Cycle\nClosure',      agent: 'Summary Reporter Agent', artifact: 'qa-summary-final.md → Jira Done' }
+  ];
+
+  function toXY(cx, cy, r, deg) {
+    var rad = deg * Math.PI / 180;
+    return { x: cx + r * Math.cos(rad), y: cy + r * Math.sin(rad) };
+  }
+  function norm(deg) { return ((deg % 360) + 360) % 360; }
+
+  var nodeEls = [];
+
+  NODES.forEach(function (n, i) {
+    var next = NODES[i + 1];
+    var isLast = !next;
+    var gapAngle = isLast ? -20 : norm(Math.atan2(next.y - n.y, next.x - n.x) * 180 / Math.PI);
+
+    var startAngle, endAngle, sweepFlag, largeArc, drawFull;
+    if (isLast) {
+      // Final phase: full ring (the cycle "closes"), no arrow needed.
+      startAngle = 0; endAngle = 359.9; sweepFlag = 1; largeArc = 1; drawFull = true;
+    } else {
+      startAngle = norm(gapAngle + 32);
+      endAngle = norm(gapAngle - 32);
+      sweepFlag = 1; largeArc = 1; drawFull = false;
+    }
+
+    var p0 = toXY(n.x, n.y, R, startAngle);
+    var p1 = toXY(n.x, n.y, R, endAngle);
+    var d = 'M ' + p0.x.toFixed(1) + ' ' + p0.y.toFixed(1) +
+            ' A ' + R + ' ' + R + ' 0 ' + largeArc + ' ' + sweepFlag + ' ' + p1.x.toFixed(1) + ' ' + p1.y.toFixed(1);
+
+    // Arrowhead marker (skip for the closing ring).
+    var markerId = 'arrow-' + i;
+    if (!drawFull) {
+      var marker = document.createElementNS(NS, 'marker');
+      marker.setAttribute('id', markerId);
+      marker.setAttribute('viewBox', '0 0 10 10');
+      marker.setAttribute('refX', '6.5'); marker.setAttribute('refY', '5');
+      marker.setAttribute('markerWidth', '9'); marker.setAttribute('markerHeight', '9');
+      marker.setAttribute('orient', 'auto-start-reverse');
+      var tri = document.createElementNS(NS, 'path');
+      tri.setAttribute('d', 'M 0 0 L 10 5 L 0 10 z');
+      tri.setAttribute('fill', n.color);
+      marker.appendChild(tri);
+      defs.appendChild(marker);
+    }
+
+    var path = document.createElementNS(NS, 'path');
+    path.setAttribute('d', d);
+    path.setAttribute('stroke', n.color);
+    path.setAttribute('stroke-width', '9');
+    path.classList.add('ring', 'idle');
+    path.style.setProperty('--glow', n.color);
+    if (!drawFull) path.setAttribute('marker-end', 'url(#' + markerId + ')');
+    svg.appendChild(path);
+
+    // Node label (phase name), centered inside the ring.
+    var label = document.createElement('div');
+    label.className = 'node-label';
+    label.style.left = (n.x / VB_W * 100) + '%';
+    label.style.top = (n.y / VB_H * 100) + '%';
+    label.innerHTML = '<span class="n">' + (i + 1) + '</span><br>' + n.phase.split('\n').join('<br>');
+    nodesLayer.appendChild(label);
+
+    // Caption (real project mapping), placed in the free space above/below depending on row.
+    var isTopRow = (n.y === 280);
+    var capY = isTopRow ? n.y - R - 30 : n.y + R + 34;
+    var caption = document.createElement('div');
+    caption.className = 'caption';
+    caption.style.left = (n.x / VB_W * 100) + '%';
+    caption.style.top = (capY / VB_H * 100) + '%';
+    caption.innerHTML = '<b>' + n.agent + '</b><code>' + n.artifact + '</code>';
+    nodesLayer.appendChild(caption);
+
+    // Completion badge for the final "closure" ring.
+    var badge = null;
+    if (isLast) {
+      badge = document.createElement('div');
+      badge.className = 'badge-done';
+      badge.style.left = (n.x / VB_W * 100) + '%';
+      badge.style.top = (n.y / VB_H * 100 - (R + 46) / VB_H * 100 + (R/VB_H*100)) + '%';
+      badge.style.left = (n.x / VB_W * 100) + '%';
+      badge.style.top = ((n.y - R - 26) / VB_H * 100) + '%';
+      badge.innerHTML = '<svg viewBox="0 0 24 24" fill="none"><path d="M5 13l4 4L19 7" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+      nodesLayer.appendChild(badge);
+    }
+
+    nodeEls.push({ pathEl: path, labelEl: label, captionEl: caption, badgeEl: badge, color: n.color });
+  });
+
+  var wrap = document.createElement('div');
+  wrap.style.cssText = 'position:absolute; inset:0; pointer-events:none;';
+  // Group nodes for state toggling (class 'node' on a synthetic wrapper isn't needed; toggle directly).
+
+  function setActive(idx) {
+    nodeEls.forEach(function (el, i) {
+      var active = (i === idx);
+      el.pathEl.classList.toggle('active', active);
+      el.pathEl.classList.toggle('idle', !active);
+      el.pathEl.setAttribute('stroke-width', active ? '13' : '9');
+      el.labelEl.parentElement && null;
+      el.labelEl.style.transform = active ? 'translate(-50%,-50%) scale(1.05)' : 'translate(-50%,-50%) scale(1)';
+      el.captionEl.style.opacity = active ? '1' : '.72';
+      el.captionEl.querySelector('b').style.color = active ? el.color : '';
+    });
+  }
+
+  function setAllActive() {
+    nodeEls.forEach(function (el) {
+      el.pathEl.classList.add('active'); el.pathEl.classList.remove('idle');
+      el.pathEl.setAttribute('stroke-width', '11');
+      el.captionEl.style.opacity = '1';
+    });
+    if (nodeEls[nodeEls.length - 1].badgeEl) nodeEls[nodeEls.length - 1].badgeEl.classList.add('show');
+  }
+
+  function setIdle() {
+    nodeEls.forEach(function (el) {
+      el.pathEl.classList.remove('active'); el.pathEl.classList.add('idle');
+      el.pathEl.setAttribute('stroke-width', '9');
+      el.labelEl.style.transform = 'translate(-50%,-50%) scale(1)';
+      el.captionEl.style.opacity = '.72';
+      el.captionEl.querySelector('b').style.color = '';
+    });
+    if (nodeEls[nodeEls.length - 1].badgeEl) nodeEls[nodeEls.length - 1].badgeEl.classList.remove('show');
+  }
+
+  var DWELL_MS = 1450;
+  var HOLD_MS = 1900;
+  var RESET_MS = 700;
+  var CYCLE_MS = DWELL_MS * NODES.length + HOLD_MS + RESET_MS;
+  var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  var startTime = null;
+  function frame(now) {
+    if (startTime === null) startTime = now;
+    var elapsed = (now - startTime) % CYCLE_MS;
+    var cycleSec = Math.floor((now - startTime) / 1000);
+    clockEl.textContent = pad(Math.floor(cycleSec / 60)) + ':' + pad(cycleSec % 60);
+
+    var travelEnd = DWELL_MS * NODES.length;
+    if (elapsed < travelEnd) {
+      var idx = Math.min(NODES.length - 1, Math.floor(elapsed / DWELL_MS));
+      setActive(idx);
+    } else if (elapsed < travelEnd + HOLD_MS) {
+      setAllActive();
+    } else {
+      setIdle();
+    }
+    if (!reduced) requestAnimationFrame(frame);
+  }
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+
+  if (reduced) {
+    setActive(4);
+  } else {
+    requestAnimationFrame(frame);
+  }
+})();
+</script>
+</body>
+</html>

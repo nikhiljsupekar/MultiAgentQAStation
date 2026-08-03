@@ -65,7 +65,23 @@
       "Bash(node _make_sop_pdf.cjs)",
       "Bash(node _verify_watermark.cjs)",
       "Bash(node _debug_wm.cjs)",
-      "Bash(rm -f _make_sop_pdf.cjs _make_arch_pdf.cjs _verify_watermark.cjs _debug_wm.cjs _wm_sop_top.png _wm_sop_mid.png _wm_arch_top.png)"
+      "Bash(rm -f _make_sop_pdf.cjs _make_arch_pdf.cjs _verify_watermark.cjs _debug_wm.cjs _wm_sop_top.png _wm_sop_mid.png _wm_arch_top.png)",
+      "mcp__claude_ai_Atlassian_Rovo__getAccessibleAtlassianResources",
+      "mcp__claude_ai_Atlassian_Rovo__getJiraIssue",
+      "mcp__claude_ai_Atlassian_Rovo__getTransitionsForJiraIssue",
+      "mcp__claude_ai_Atlassian_Rovo__transitionJiraIssue",
+      "mcp__claude_ai_Atlassian_Rovo__searchJiraIssuesUsingJql",
+      "mcp__claude_ai_Atlassian_Rovo__createJiraIssue",
+      "mcp__claude_ai_Atlassian_Rovo__addCommentToJiraIssue",
+      "Bash(npx playwright *)",
+      "Bash(PLAYWRIGHT_JSON_OUTPUT_NAME=*)",
+      "Bash(mkdir -p reports/*)",
+      "Bash(netstat -ano)",
+      "Bash(rm -rf dashboard reports/SCRUM-1 \"In\")",
+      "Bash(git checkout *)",
+      "Edit(/.claude/skills/multi-agent-qa/**)",
+      "Bash(node _make_test_plan_pdf.cjs)",
+      "Bash(node _shot.cjs)"
     ]
   }
 }
