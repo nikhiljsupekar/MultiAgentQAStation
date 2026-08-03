@@ -1,8 +1,12 @@
 # Multi-Agent QA Station
 
-Turns a Jira story (project `SCRUM`, space "QA Testing") into executed, working Playwright/TypeScript tests and a QA summary report, via a seven-agent pipeline.
+Turns a Jira story (project `SCRUM`, space "QA Testing") into executed, working Playwright/TypeScript tests and a QA summary report, via an eight-agent pipeline.
 
 ## Pipeline
+
+**Stage 0 — Test Plan** runs first, before any story is touched, and is the one agent that isn't scoped to a single story. It queries every issue on the Jira `SCRUM` board directly — To Do, In Progress, In Review, Done, all of it, not just stories the pipeline has already processed — and produces a single, versioned, IEEE 829-aligned master Test Plan for the whole application: [`docs/test-plan.html`](docs/test-plan.html) / [`docs/test-plan.pdf`](docs/test-plan.pdf). It's read-only against Jira and never transitions a story.
+
+Then, for the requested story, seven stages run in sequence:
 
 1. **Analysis** — fetches the story from Jira (`project = SCRUM`), extracts requirements/acceptance criteria/open questions, and transitions the story To Do → In Progress.
 2. **Test-Case-Designer** — turns the analysis into detailed test cases (positive/negative/edge/boundary), a Test Case ID for each (`TC-<STORY-ID>-<seq>`), and a smoke/regression suite assignment.
@@ -12,9 +16,24 @@ Turns a Jira story (project `SCRUM`, space "QA Testing") into executed, working 
 6. **Bug-Creator** — for any failure classified as an application defect, files a Jira ticket (issue type `Subtask`, parented to the originating Story — project `SCRUM` has no dedicated `Bug` type) instead of leaving it as just a failed test.
 7. **Summary-Reporter** — produces the final pass/fail/coverage report (including any bug ticket keys filed) and transitions the story to Done or back to In Review.
 
-See [.claude/agents/](.claude/agents/) for the seven agent definitions, and [docs/architecture.md](docs/architecture.md) for diagrams of how they hand off to each other and how execution actually gets triggered today.
+See [.claude/agents/](.claude/agents/) for all eight agent definitions, and [docs/architecture.md](docs/architecture.md) for diagrams of how they hand off to each other and how execution actually gets triggered today.
 
 ![Live pipeline flow](docs/pipeline-flow.gif)
+
+## STLC alignment
+
+The pipeline maps onto the classic six-phase Software Testing Life Cycle — each phase below is the real agent and artifact that plays that role in this project, not a generic label:
+
+| STLC Phase | Agent | Artifact |
+|---|---|---|
+| Requirement Analysis | Analysis Agent | `01-requirement-analysis.md` |
+| Test Planning | Test Plan Agent | `docs/test-plan.html` |
+| Test Case Development | Test-Case-Designer Agent | `02-test-cases.md` |
+| Test Environment Setup | Test-Generator Agent | `tests/generated/*.spec.ts` |
+| Test Execution | Test-Executor → Test-Healer → Bug-Creator | `reports/` · Jira Subtask |
+| Test Cycle Closure | Summary-Reporter Agent | `qa-summary-final.md` → Jira Done |
+
+![STLC phases mapped onto the pipeline](docs/stlc-flow.gif)
 
 ## Project layout
 
@@ -24,6 +43,8 @@ See [.claude/agents/](.claude/agents/) for the seven agent definitions, and [doc
   - `03-*` / `04-*` (added as later stages run) — execution and healing notes feeding into the final report.
 - `tests/generated/<JIRA-STORY-ID>/` — Playwright + TypeScript spec files the Test Generator Agent writes from `02-test-cases.md`, one file per Test Case ID (e.g. `TC-SCRUM-1-001.spec.ts`). `tests/generated/pages/` and `tests/generated/fixtures/` hold shared page objects/fixtures.
 - `reports/` — HTML/JSON Playwright reports and the Summary Reporter Agent's final Markdown QA summary.
+- `docs/test-plan.html` / `docs/test-plan.pdf` — the Test Plan Agent's master IEEE 829 Test Plan, refreshed from the full Jira board on every run.
+- `docs/pipeline-flow.gif` / `docs/stlc-flow.gif` — animated visuals of the live agent pipeline and the STLC-phase mapping shown above.
 - `requirements/` — reserved for any requirement supplied as a local file instead of a Jira story (not used for Jira-sourced stories like SCRUM-1..6, since those are read live from Jira).
 
 ## Local usage
