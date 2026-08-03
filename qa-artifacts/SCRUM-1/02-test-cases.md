@@ -2,6 +2,7 @@
 
 _Produced by: Test Case Designer Agent (`.claude/agents/test-case-designer.md`)_
 _Input: `01-requirement-analysis.md`_
+_Re-run: retargeted from saucedemo.com to automationexercise.com._
 
 Jira Story ID: SCRUM-1
 Story Title: User can log in with valid credentials
@@ -11,154 +12,120 @@ Story Title: User can log in with valid credentials
 | Suite | Test Cases |
 |---|---|
 | `@smoke` | TC-SCRUM-1-001 |
-| `@regression` | TC-SCRUM-1-001, 002, 003, 004, 005, 006, 007, 009, 010 |
-| Manual only (no tag — not automated) | TC-SCRUM-1-008 |
-
-The smoke suite is deliberately just the one core happy-path case (successful login) — enough to gate a build quickly. Everything else runs on the regression pass. See `03-test-generation-summary.md` for which of these are fully implemented vs. pending verification.
+| `@regression` (executing) | TC-SCRUM-1-001, 002, 004, 005, 006, 007, 009 |
+| `@regression` (`test.fixme()` — blocked by target gap) | TC-SCRUM-1-003 |
+| Manual only (`test.skip`, `@manual`) | TC-SCRUM-1-008 |
 
 ## Test Cases
 
-### TC-SCRUM-1-001 — Valid login redirects to dashboard
+### TC-SCRUM-1-001 — Valid login reaches the authenticated state
 - Acceptance Criterion: AC1
 - Test Type: Positive
 - Priority: High
-- Preconditions: A registered user account exists and is not locked.
-- Test Data: Valid registered email + correct password.
+- Preconditions: A registered account exists (self-provisioned, since this target has no fixed demo credentials).
+- Test Data: Freshly registered email + password.
 - Test Steps:
-  1. Navigate to https://demo.nopcommerce.com/login
-  2. Enter the valid registered email.
-  3. Enter the correct password.
-  4. Click "Login".
-- Expected Result: User is redirected to the account dashboard.
+  1. Register a fresh account, then log out.
+  2. Log back in via the login form with the same email/password.
+- Expected Result: The "Logged in as `<name>`" header state is shown — the same authenticated-identity pattern confirmed real for SCRUM-3–6.
 - Automation Candidate: Yes
 
 ### TC-SCRUM-1-002 — Password field masked by default
-- Acceptance Criterion: AC5
+- Acceptance Criterion: AC5 (masking portion)
 - Test Type: Positive
 - Priority: Medium
 - Preconditions: User is on the login page.
 - Test Data: None required.
 - Test Steps:
-  1. Navigate to https://demo.nopcommerce.com/login
+  1. Navigate to the login page.
   2. Inspect the password input field's rendered type.
 - Expected Result: Password field renders as masked (`type="password"`) by default.
 - Automation Candidate: Yes
 
 ### TC-SCRUM-1-003 — Show/hide toggle reveals and re-masks password
-- Acceptance Criterion: AC5
+- Acceptance Criterion: AC5 (toggle portion)
 - Test Type: Positive
 - Priority: Medium
-- Preconditions: User is on the login page.
-- Test Data: Any string typed into the password field.
-- Test Steps:
-  1. Navigate to https://demo.nopcommerce.com/login
-  2. Type a password into the password field.
-  3. Click the show/hide toggle.
-  4. Click the toggle again.
-- Expected Result: Password becomes visible as plain text after step 3, and re-masked after step 4.
-- Automation Candidate: Yes
+- Automation Candidate: No — confirmed live: automationexercise.com's login form has no password show/hide toggle at all, the same gap saucedemo.com had.
 
-### TC-SCRUM-1-004 — Login fails with incorrect password
+### TC-SCRUM-1-004 — Login fails with error for incorrect password
 - Acceptance Criterion: AC2
 - Test Type: Negative
 - Priority: High
-- Preconditions: A registered user account exists and is not locked.
-- Test Data: Valid registered email + incorrect password.
+- Preconditions: `test@test.com` (confirmed live-registered) exists.
+- Test Data: `test@test.com` + a deliberately wrong password.
 - Test Steps:
-  1. Navigate to https://demo.nopcommerce.com/login
-  2. Enter the valid registered email.
-  3. Enter an incorrect password.
-  4. Click "Login".
-- Expected Result: An error message is displayed; user is not redirected to the dashboard.
+  1. Enter `test@test.com` and an incorrect password.
+  2. Click "Login".
+- Expected Result: `"Your email or password is incorrect!"` is shown; user is not authenticated.
 - Automation Candidate: Yes
 
-### TC-SCRUM-1-005 — Login fails with unregistered email
+### TC-SCRUM-1-005 — Login fails with error for unregistered email
 - Acceptance Criterion: AC3
 - Test Type: Negative
 - Priority: High
 - Preconditions: The email used is not associated with any account.
-- Test Data: An email address not registered in the system + any password.
+- Test Data: A freshly generated, never-registered email + any password.
 - Test Steps:
-  1. Navigate to https://demo.nopcommerce.com/login
-  2. Enter an unregistered email.
-  3. Enter any password.
-  4. Click "Login".
-- Expected Result: An error message is displayed; user is not redirected to the dashboard.
+  1. Enter an unregistered email and any password.
+  2. Click "Login".
+- Expected Result: The same `"Your email or password is incorrect!"` message is shown — confirmed live to be identical to TC-004's text, not a distinct message (see Coverage Gaps).
 - Automation Candidate: Yes
 
 ### TC-SCRUM-1-006 — Login blocked with empty email and/or password
-- Acceptance Criterion: Inferred (not explicit in AC — flagged in analysis as a clarification)
+- Acceptance Criterion: Inferred (not explicit in AC — carried forward from the original analysis)
 - Test Type: Edge
 - Priority: Medium
 - Preconditions: User is on the login page.
-- Test Data: Empty email field, empty password field, and both empty.
+- Test Data: Empty email, empty password, and both empty.
 - Test Steps:
-  1. Navigate to https://demo.nopcommerce.com/login
-  2. Leave email and/or password blank in each of the three combinations.
-  3. Click "Login" for each combination.
-- Expected Result: Login is blocked with a validation message; no redirect occurs.
+  1. Leave email and/or password blank in each of the three combinations.
+  2. Click "Login" for each.
+- Expected Result: Client-side `required` validation blocks submission; no authentication occurs.
 - Automation Candidate: Yes
 
-### TC-SCRUM-1-007 — Login blocked while account is within the 15-minute lockout window
-- Acceptance Criterion: AC4 (extended)
-- Test Type: Edge
+### TC-SCRUM-1-007 — Account is not locked below the failure threshold
+- Acceptance Criterion: AC4 (boundary)
+- Test Type: Boundary
 - Priority: High
-- Preconditions: Account has just been locked (5 consecutive failed attempts completed).
-- Test Data: Dedicated disposable test account; its own correct credentials.
+- Preconditions: `test@test.com` exists.
+- Test Data: `test@test.com` + incorrect password.
 - Test Steps:
-  1. Trigger lockout on the dedicated test account (see TC-SCRUM-1-011).
-  2. Immediately attempt login with the correct credentials for that account.
-- Expected Result: Login is still blocked with a lockout message, even though credentials are correct.
+  1. Attempt login with an incorrect password 4 consecutive times.
+  2. Attempt login with the correct password on a subsequent try.
+- Expected Result: No lockout message appears at any point (there is no lockout mechanism to trigger prematurely) — this case documents the absence of any lockout system as much as it confirms "not locked below threshold."
 - Automation Candidate: Yes
 
 ### TC-SCRUM-1-008 — Login succeeds after the 15-minute lockout period elapses
 - Acceptance Criterion: AC4
 - Test Type: Edge
 - Priority: Medium
-- Preconditions: Account was locked and the full 15-minute window has passed.
-- Test Data: Dedicated disposable test account; its own correct credentials.
-- Test Steps:
-  1. Trigger lockout on the dedicated test account.
-  2. Wait until the 15-minute lockout period has elapsed.
-  3. Attempt login with correct credentials.
-- Expected Result: Login succeeds and user reaches the dashboard.
-- Automation Candidate: No — a real-time 15-minute wait is impractical to automate in a normal CI run. Recommend manual/scheduled verification, or automating only if the environment exposes a way to configure/reset the lockout duration.
+- Automation Candidate: No — a real-time 15-minute wait is impractical to automate in CI, the same class of gap as before. Moot on this target regardless, since no lockout exists to elapse from at all (see TC-SCRUM-1-009).
 
-### TC-SCRUM-1-009 — Account not locked below the failure threshold
+### TC-SCRUM-1-009 — Account locks exactly at the 5th consecutive failed attempt
 - Acceptance Criterion: AC4 (boundary)
 - Test Type: Boundary
 - Priority: High
-- Preconditions: Dedicated disposable test account, currently unlocked.
-- Test Data: Dedicated disposable test account + incorrect password.
-- Test Steps:
-  1. Attempt login with an incorrect password 4 consecutive times.
-  2. Attempt login with the correct password on the 5th try.
-- Expected Result: Account is not locked after 4 failed attempts; the 5th attempt (correct credentials) succeeds.
-- Automation Candidate: Yes
-
-### TC-SCRUM-1-010 — Account locks exactly at the 5th consecutive failed attempt
-- Acceptance Criterion: AC4 (boundary)
-- Test Type: Boundary
-- Priority: High
-- Preconditions: Dedicated disposable test account, currently unlocked.
-- Test Data: Dedicated disposable test account + incorrect password.
+- Preconditions: `test@test.com` exists.
+- Test Data: `test@test.com` + incorrect password.
 - Test Steps:
   1. Attempt login with an incorrect password 5 consecutive times.
-- Expected Result: On the 5th failed attempt, the account becomes locked and a lockout message is shown.
-- Automation Candidate: Yes
+- Expected Result: On the 5th failed attempt, the account becomes locked and a lockout message is shown (per AC4).
+- Automation Candidate: Yes — implemented as a real, executing assertion (not `test.fixme()`), specifically to re-verify AC4's literal threshold on the new target. Confirmed live during analysis that no lockout occurs; this test is expected to fail, documenting the defect rather than avoiding it.
 
 ## Coverage Mapping
 
 | Acceptance Criterion | Covered By |
 |---|---|
-| AC1 — valid login redirects to dashboard | TC-SCRUM-1-001 |
+| AC1 — valid login reaches authenticated state | TC-SCRUM-1-001 |
 | AC2 — incorrect password error | TC-SCRUM-1-004 |
 | AC3 — unregistered email error | TC-SCRUM-1-005 |
-| AC4 — 5 failed attempts locks for 15 min | TC-SCRUM-1-007, TC-SCRUM-1-008, TC-SCRUM-1-009, TC-SCRUM-1-010 |
-| AC5 — password masked with show/hide toggle | TC-SCRUM-1-002, TC-SCRUM-1-003 |
+| AC4 — 5 failed attempts locks for 15 min | TC-SCRUM-1-007, TC-SCRUM-1-008 (blocked), TC-SCRUM-1-009 |
+| AC5 — password masked with show/hide toggle | TC-SCRUM-1-002, TC-SCRUM-1-003 (blocked) |
 | Inferred — empty field handling | TC-SCRUM-1-006 |
 
 ## Coverage Gaps
 
-- TC-SCRUM-1-008 (post-lockout success) cannot be reliably automated in a standard CI run due to the real 15-minute wait — carried forward as a manual/scheduled test rather than part of the automated suite, per the Test Generator Agent's automation-candidate flag.
-- Exact error message copy is still unconfirmed (see analysis's Clarifications Required) — assertions in TC-SCRUM-1-004/005/006/007 will need the real message text once available; using a generic "error is visible" assertion until then.
+- **Retargeting to automationexercise.com does not close SCRUM-1's gaps — it carries them forward, and removes one partial mitigation.** AC2/AC3 still resolve to one identical generic error message (different wording than saucedemo.com, same underlying gap). AC4 still has no working lockout — and unlike saucedemo.com's `locked_out_user`, this target has no lockout-adjacent proxy account at all, so there is nothing to substitute for TC-SCRUM-1-007's old saucedemo-specific version.
+- TC-SCRUM-1-009 is expected to fail on execution, same as the original saucedemo.com run — this re-confirms the same class of defect already filed as **SCRUM-7**, on a different target. Per the Bug Creator Agent's duplicate-check rule, this should be a **comment on the existing SCRUM-7 ticket**, not a new ticket, since it's the same underlying gap (no dynamic lockout) re-observed after a target change.
+- TC-SCRUM-1-003 stays `test.fixme()`; TC-SCRUM-1-008 stays manual-only — unchanged disposition from the original run.

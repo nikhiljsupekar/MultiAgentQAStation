@@ -1,6 +1,7 @@
 # Requirement Analysis — SCRUM-1
 
 _Produced by: Analysis Agent (`.claude/agents/analysis.md`)_
+_Re-run: retargeted from saucedemo.com to automationexercise.com to unify the whole backlog on one target (SCRUM-2–6 already use it), per user request._
 
 Jira Story ID: SCRUM-1
 Story Title: User can log in with valid credentials
@@ -39,26 +40,26 @@ Enable a registered user to log into https://demo.nopcommerce.com/ with a valid 
 
 ## Dependencies
 
-- A valid, pre-registered test account (email + password) on the demo site.
+- A valid, pre-registered test account (email + password). Reused `test@test.com`, the same account already confirmed live-registered on automationexercise.com's shared public database (used in SCRUM-2's duplicate-email case), rather than provisioning a new one.
 - Login page reachable in the test environment.
-- A way to verify the 15-minute lockout without blocking the test run.
 
 ## Test Data Requirements
 
-- Valid registered email + correct password (positive case).
-- Valid registered email + incorrect password (negative case).
+- Valid registered email + correct password (positive case) — `test@test.com` / the password used at its original registration is unknown, so the positive case instead self-registers a fresh account and logs in with it immediately, rather than assuming `test@test.com`'s password.
+- Valid registered email + incorrect password (negative case) — `test@test.com` + a wrong password.
 - An email address that is not registered (negative case).
-- A dedicated, disposable test account for the 5-failed-attempts lockout test (must not be a shared account — locking it out would break other tests).
 
 ## Risks
 
-- The lockout test is slow to automate and risks leaving a shared account locked; needs its own disposable account.
-- demo.nopcommerce.com is a public demo site — data/state may be reset or altered by other users, risking flaky results outside your control.
-- "Redirected to the dashboard" has no concrete target (URL/element) defined.
+- **Target application, re-confirmed for this re-run:** demo.nopcommerce.com remains bot-blocked (HTTP 403, Cloudflare "Just a moment..." interstitial — the fourth independent confirmation across this backlog). Retargeted to **https://www.automationexercise.com/**, unifying this story onto the same target as SCRUM-2 through SCRUM-6, per user request.
+- **Confirmed by live inspection: retargeting does not close SCRUM-1's coverage gaps — it carries them forward almost unchanged.** automationexercise.com's login behaves nearly identically to saucedemo.com's for this story's purposes:
+  - AC2 vs. AC3: **identical** generic error text for both wrong-password and unregistered-email — `"Your email or password is incorrect!"` (same gap class as saucedemo.com, different wording).
+  - AC4: **no lockout at all** after 5 consecutive failed attempts — confirmed live, same generic error every time. This is arguably a **regression** relative to saucedemo.com: that target at least had a permanently-locked demo account (`locked_out_user`) to serve as a partial proxy for lockout-adjacent behavior (TC-SCRUM-1-007); automationexercise.com has no such account at all.
+  - AC5: password field is masked by default (`type="password"`, confirmed) — matches saucedemo.com — but **no show/hide toggle exists**, same gap as before.
+  - AC1 is the only criterion with materially different (but still real, working) behavior: successful login lands on the home page with a "Logged in as `<name>`" header state, the same authenticated-identity pattern already used by SCRUM-3–6.
+- Losing the `locked_out_user`-style proxy means TC-SCRUM-1-007's equivalent has no test case to carry forward on this target — flagged explicitly in test case design rather than silently dropped.
 
 ## Clarifications Required
 
-- Exact error message text for "incorrect password" vs. "email not registered" (needed for precise assertions).
-- Does the lockout always clear after exactly 15 minutes regardless of further attempts, or does something else reset it?
-- What specifically confirms "the dashboard" was reached — URL path, title, or a visible element?
-- Any accessibility requirement (e.g. aria-label) for the show/hide toggle?
+- Given retargeting doesn't resolve AC2/AC3/AC4/AC5's gaps and slightly narrows what's testable (no lockout-adjacent proxy at all), confirm this trade — target consistency across the backlog — is still preferred over saucedemo.com's slightly richer (though still gapped) lockout-adjacent behavior. Proceeding on automationexercise.com per explicit user instruction.
+- Same standing question carried from every other story on this target: is a purpose-built target (or small mock app) worth adopting to close these now-consistent, backlog-wide gaps for good?
