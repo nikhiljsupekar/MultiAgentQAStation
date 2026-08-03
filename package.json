@@ -5,6 +5,8 @@
   "description": "Multi-agent QA station: analyzes a requirement and generates, runs, heals, and reports on Playwright tests.",
   "scripts": {
     "test": "playwright test",
+    "test:smoke": "playwright test --project=smoke",
+    "test:regression": "playwright test --project=regression",
     "test:headed": "playwright test --headed",
     "report": "playwright show-report reports/html"
   },

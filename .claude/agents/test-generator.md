@@ -55,7 +55,7 @@ Use XPath only when a stable Playwright locator is not available.
 
 ## File Locations
 
-Write generated spec files under `tests/generated/<jira-story-id>/`, one file per Test Case ID, named after the Test Case ID (e.g. `tests/generated/SCRUM-1/TC-SCRUM-1-001.spec.ts`). Place reusable page objects under `tests/generated/pages/` and shared fixtures under `tests/generated/fixtures/`.
+Write generated spec files under `tests/regression/<jira-story-id>/`, one file per Test Case ID, named after the Test Case ID (e.g. `tests/regression/SCRUM-1/TC-SCRUM-1-001.spec.ts`). Place reusable page objects under `tests/regression/pages/` and shared fixtures under `tests/regression/fixtures/`. `tests/smoke/` is separate — it holds the hand-maintained end-to-end journey test(s) that gate the regression run; do not write per-story generated specs there.
 
 ## Rules
 

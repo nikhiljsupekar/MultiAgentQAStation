@@ -12,7 +12,7 @@ flowchart TD
     A2 --> B["2. Test-Case-Designer Agent"]
     B --> B2["02-test-cases.md\n(Test Case IDs + @smoke/@regression tags)"]
     B2 --> C["3. Test-Generator Agent"]
-    C --> C2["tests/generated/&lt;STORY&gt;/*.spec.ts\n03-test-generation-summary.md"]
+    C --> C2["tests/regression/&lt;STORY&gt;/*.spec.ts\n03-test-generation-summary.md"]
     C2 --> D["4. Test-Executor Agent"]
     D -->|"failures found"| E["5. Test-Healer Agent"]
     E -->|"fix + re-run (max 2 attempts)"| D
@@ -48,9 +48,9 @@ sequenceDiagram
     D->>G: 02-test-cases.md (Test Case IDs, smoke/regression tags)
 
     G->>G: generate Playwright specs<br/>(shared Page Object + fixtures)
-    G->>E: tests/generated/<STORY>/*.spec.ts
+    G->>E: tests/regression/<STORY>/*.spec.ts
 
-    E->>E: npx playwright test --grep @smoke / @regression
+    E->>E: npx playwright test (smoke gates regression)
     alt any test fails
         E->>H: failed test + evidence (trace, screenshot)
         H->>H: diagnose root cause, fix the script
@@ -93,8 +93,8 @@ stateDiagram-v2
 |---|---|---|---|---|
 | 1 | Analysis | `.claude/agents/analysis.md` | Jira story (via Jira MCP) | `qa-artifacts/<STORY>/01-requirement-analysis.md` |
 | 2 | Test-Case-Designer | `.claude/agents/test-case-designer.md` | `01-requirement-analysis.md` | `qa-artifacts/<STORY>/02-test-cases.md` |
-| 3 | Test-Generator | `.claude/agents/test-generator.md` | `02-test-cases.md` | `tests/generated/<STORY>/*.spec.ts`, `qa-artifacts/<STORY>/03-test-generation-summary.md` |
-| 4 | Test-Executor | `.claude/agents/test-executor.md` | `tests/generated/<STORY>/*.spec.ts` | Playwright reports (`reports/`), pass/fail results |
+| 3 | Test-Generator | `.claude/agents/test-generator.md` | `02-test-cases.md` | `tests/regression/<STORY>/*.spec.ts`, `qa-artifacts/<STORY>/03-test-generation-summary.md` |
+| 4 | Test-Executor | `.claude/agents/test-executor.md` | `tests/regression/<STORY>/*.spec.ts`, `tests/smoke/*.spec.ts` | Playwright reports (`reports/`), pass/fail results |
 | 5 | Test-Healer | `.claude/agents/test-healer.md` | Failed tests + evidence from Test-Executor | Repaired spec files, healing notes |
 | 6 | Bug-Creator | `.claude/agents/bugcreator.md` | Application-Bug-classified failures from Test-Executor/Test-Healer | Jira Bug ticket (issue type `Subtask`, `parent` = Story) via Jira MCP |
 | 7 | Summary-Reporter | `.claude/agents/summary-reporter.md` | Results from all prior stages, incl. Bug-Creator ticket keys | `qa-artifacts/<STORY>/0X-qa-summary-final.md`, Jira status transition |

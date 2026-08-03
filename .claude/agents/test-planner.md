@@ -70,7 +70,7 @@ You do not own one Jira story, and you do not run mid-pipeline. You run **first,
 
 ### 6. Execution & Risk Management
 - **Schedule & Milestones** — derive from each story's current Jira status (To Do / In Progress / In Review / Done); mark anything without a real date as `Not specified in Jira — confirm with Scrum Master` rather than inventing one.
-- **Test Deliverables** — list the actual artifacts this pipeline produces (`qa-artifacts/<STORY>/*.md`, `tests/generated/<STORY>/*.spec.ts`, `reports/`, Jira bug tickets, this Test Plan).
+- **Test Deliverables** — list the actual artifacts this pipeline produces (`qa-artifacts/<STORY>/*.md`, `tests/regression/<STORY>/*.spec.ts`, the smoke suite (`tests/smoke/`), `reports/`, Jira bug tickets, this Test Plan).
 - **Risks & Contingencies** — pull forward Risks already identified in any existing requirement analyses, plus board-level risks (e.g. stories with no analysis yet, target site blocking headless browsers, flaky public demo data) with a mitigation for each.
 
 ## Output

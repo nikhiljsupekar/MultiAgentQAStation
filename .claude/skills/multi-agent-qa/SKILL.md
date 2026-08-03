@@ -21,7 +21,7 @@ Follow these seven files in order. Each stage's output is the next stage's input
 
 1. `.claude/agents/analysis.md` — reads the Jira story, produces `qa-artifacts/<STORY>/01-requirement-analysis.md`, transitions the story To Do → In Progress.
 2. `.claude/agents/test-case-designer.md` — produces `qa-artifacts/<STORY>/02-test-cases.md`.
-3. `.claude/agents/test-generator.md` — produces `tests/generated/<STORY>/*.spec.ts` and `qa-artifacts/<STORY>/03-test-generation-summary.md`.
+3. `.claude/agents/test-generator.md` — produces `tests/regression/<STORY>/*.spec.ts` and `qa-artifacts/<STORY>/03-test-generation-summary.md`.
 4. `.claude/agents/test-executor.md` — runs the suite, produces results.
 5. `.claude/agents/test-healer.md` — only if step 4 has real failures. Skip straight to step 6 if everything passed.
 6. `.claude/agents/bugcreator.md` — only for failures classified as `Application Bug` / `APPLICATION_BUG` by step 4 or step 5. Files a Jira ticket (issue type `Subtask`, parented to the Story) for each confirmed application defect. Skip if no application defects were found.
@@ -39,8 +39,9 @@ Follow these seven files in order. Each stage's output is the next stage's input
 
 - `docs/test-plan.html` / `docs/test-plan.pdf` — the master IEEE 829 Test Plan, refreshed from the full Jira board at the start of every invocation (Stage 0).
 - `qa-artifacts/<STORY>/` — numbered per-stage markdown output for the per-story pipeline (stages 1–7).
-- `tests/generated/<STORY>/` — generated Playwright specs.
-- `tests/generated/pages/`, `tests/generated/fixtures/` — shared Page Objects and test data, reused across stories.
+- `tests/regression/<STORY>/` — generated Playwright specs, one per Test Case ID. This is the full, exhaustive suite.
+- `tests/regression/pages/`, `tests/regression/fixtures/` — shared Page Objects and test data, reused across stories and by the smoke suite.
+- `tests/smoke/` — a small, hand-maintained set of true end-to-end journey tests (not per-story generated output). Runs first; regression is skipped entirely if smoke fails (Playwright project `dependencies` in `playwright.config.ts`).
 - `reports/` — Playwright HTML/JSON output.
 
 See [`qa-artifacts/SCRUM-1/`](../../../qa-artifacts/SCRUM-1/) for a complete, real example of everything this pipeline produces for one story.

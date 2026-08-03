@@ -96,9 +96,9 @@
   <h1>Master Test Plan — E-Commerce QA Automation</h1>
   <p class="subtitle"><code style="background:rgba(255,255,255,.18);color:#fff">TP-SCRUM-MASTER</code> &nbsp;·&nbsp; Jira <code style="background:rgba(255,255,255,.18);color:#fff">SCRUM</code> ("QA Testing" space)</p>
   <div class="meta">
-    <div><b>v1.2</b>Version</div>
-    <div><b>2026-08-03</b>Last Updated</div>
-    <div><b>7</b>Jira Issues On Board</div>
+    <div><b>v2.2</b>Version</div>
+    <div><b>2026-08-04</b>Last Updated</div>
+    <div><b>9</b>Jira Issues On Board</div>
     <div><b>6</b>Stories In Scope</div>
     <div><b>Test Plan Agent</b>Produced By</div>
   </div>
@@ -121,10 +121,10 @@
   <h2><span class="num">1.</span>Administrative Overview</h2>
 
   <h3>Test Plan ID &amp; Title</h3>
-  <p><code>TP-SCRUM-MASTER</code> — <b>"Master Test Plan — E-Commerce QA Automation"</b> — <b>v1.2</b>, last updated <b>2026-08-03</b>. One master plan, refreshed at the start of every pipeline run against the live Jira board (see <a href="#revisions">Revision History</a>).</p>
+  <p><code>TP-SCRUM-MASTER</code> — <b>"Master Test Plan — E-Commerce QA Automation"</b> — <b>v2.2</b>, last updated <b>2026-08-04</b>. One master plan, refreshed at the start of every pipeline run against the live Jira board (see <a href="#revisions">Revision History</a>).</p>
 
   <h3>Introduction</h3>
-  <p>This plan governs QA for the applications under test driven by the Jira <code>SCRUM</code> project ("QA Testing" space): a set of e-commerce user-journey stories — login, registration, dashboard, cart, checkout, and logout. The stories were originally written against <code>demo.nopcommerce.com</code>, but that target blocks headless/automated browsers, so processed stories have each been re-pointed at a reachable public demo target (see <a href="#resources">Environmental Needs</a>). Testing is performed by an eight-agent AI pipeline: this Test Plan Agent runs first against the whole board, followed by a seven-stage per-story pipeline (Analysis → Test Case Design → Test Generation → Execution → Healing → Bug Filing → Summary Reporting).</p>
+  <p>This plan governs QA for the applications under test driven by the Jira <code>SCRUM</code> project ("QA Testing" space): a set of e-commerce user-journey stories — login, registration, dashboard, cart, checkout, and logout. The stories were originally written against <code>demo.nopcommerce.com</code>, but that target blocks headless/automated browsers (independently reconfirmed a third time as of this revision — HTTP 403, Cloudflare interstitial), so every story has been re-pointed at a reachable public demo target (see <a href="#resources">Environmental Needs</a>). Testing is performed by an eight-agent AI pipeline: this Test Plan Agent runs first against the whole board, followed by a seven-stage per-story pipeline (Analysis → Test Case Design → Test Generation → Execution → Healing → Bug Filing → Summary Reporting). <b>As of this revision, all six original backlog stories have completed a full pipeline run</b> — two new application defects were found and filed (SCRUM-7, SCRUM-8) in addition to the target-substitution gaps documented throughout this plan.</p>
 
   <h3>Approvals</h3>
   <table>
@@ -144,21 +144,21 @@
     <tr><th>ID</th><th>Title</th><th>Type</th><th>Priority</th><th>Status</th><th>Analyzed Locally?</th></tr>
     <tr><td>SCRUM-1</td><td>User can log in with valid credentials</td><td>Story</td><td>High</td><td><span class="badge review">In Review</span></td><td>Yes — full pipeline run</td></tr>
     <tr><td>SCRUM-2</td><td>New user can create an account</td><td>Story</td><td>High</td><td><span class="badge review">In Review</span></td><td>Yes — full pipeline run</td></tr>
-    <tr><td>SCRUM-3</td><td>User can view their personalized dashboard after login</td><td>Story</td><td>Medium</td><td><span class="badge todo">To Do</span></td><td>Jira only — not yet analyzed</td></tr>
-    <tr><td>SCRUM-4</td><td>User can add a product to the cart</td><td>Story</td><td>Highest</td><td><span class="badge todo">To Do</span></td><td>Jira only — not yet analyzed</td></tr>
-    <tr><td>SCRUM-5</td><td>User can complete checkout with a valid payment method</td><td>Story</td><td>Highest</td><td><span class="badge todo">To Do</span></td><td>Jira only — not yet analyzed</td></tr>
-    <tr><td>SCRUM-6</td><td>User can log out of their account</td><td>Story</td><td>Medium</td><td><span class="badge todo">To Do</span></td><td>Jira only — not yet analyzed</td></tr>
+    <tr><td>SCRUM-3</td><td>User can view their personalized dashboard after login</td><td>Story</td><td>Medium</td><td><span class="badge review">In Review</span></td><td>Yes — full pipeline run</td></tr>
+    <tr><td>SCRUM-4</td><td>User can add a product to the cart</td><td>Story</td><td>Highest</td><td><span class="badge done">Done</span></td><td>Yes — full pipeline run</td></tr>
+    <tr><td>SCRUM-5</td><td>User can complete checkout with a valid payment method</td><td>Story</td><td>Highest</td><td><span class="badge done">Done</span></td><td>Yes — full pipeline run</td></tr>
+    <tr><td>SCRUM-6</td><td>User can log out of their account</td><td>Story</td><td>Medium</td><td><span class="badge review">In Review</span></td><td>Yes — full pipeline run</td></tr>
   </table>
-  <p class="note"><b>SCRUM-7</b> — "[BUG] Account is never locked after 5 consecutive failed login attempts (AC4)" is a <code>Subtask</code> filed by the Bug Creator Agent against SCRUM-1, not an independent test item. It is tracked under <a href="#execution">Risks &amp; Contingencies</a> instead.</p>
+  <p class="note"><b>SCRUM-7</b> and <b>SCRUM-8</b> are <code>Subtask</code> bug tickets filed by the Bug Creator Agent against SCRUM-1 and SCRUM-6 respectively, not independent test items. Both are tracked under <a href="#execution">Risks &amp; Contingencies</a> instead. As of this revision, <b>all six original backlog stories have completed a full pipeline run</b> — the board's remaining open items are these two defects.</p>
 
   <h3>Features In-Scope</h3>
   <ul>
-    <li><b>SCRUM-1 (Login):</b> valid-credential login and redirect; invalid-password and unregistered-email error handling; 5-attempt lockout with 15-minute cooldown; masked password field with show/hide toggle.</li>
+    <li><b>SCRUM-1 (Login):</b> valid-credential login (real, working — now unified onto automationexercise.com, re-verified after retargeting from saucedemo.com); invalid-password and unregistered-email handling (real, but both resolve to one identical generic error, not distinct messages); password masked by default (real). 5-attempt lockout and the show/hide toggle have <b>no equivalent on this target</b> — retargeting did not close this gap, and removed the one partial proxy (a permanently-locked demo account) the previous target offered — see SCRUM-7.</li>
     <li><b>SCRUM-2 (Registration):</b> valid signup; duplicate-email rejection; password-confirmation mismatch handling; email format validation; Terms &amp; Conditions gating before signup is enabled.</li>
-    <li><b>SCRUM-3 (Dashboard):</b> post-login account overview — user name, last 5 orders, balance/points, empty-order state, 3-second load budget, unauthenticated redirect. <span class="pending">(scope as written in Jira — not yet verified against a live target.)</span></li>
-    <li><b>SCRUM-4 (Cart):</b> add-to-cart flow, out-of-stock handling, quantity increment on repeat add, cart persistence across navigation, over-stock validation. <span class="pending">(scope as written in Jira — not yet verified.)</span></li>
-    <li><b>SCRUM-5 (Checkout):</b> successful payment and confirmation; declined/invalid card handling; totals/tax/shipping accuracy; duplicate-submission protection; 10-minute payment-page session timeout. <span class="pending">(scope as written in Jira — not yet verified.)</span></li>
-    <li><b>SCRUM-6 (Logout):</b> session termination and redirect; no cached authenticated pages via back-button after logout; logout accessible from every authenticated page; cart-retention behavior on logout flagged for team clarification. <span class="pending">(scope as written in Jira — not yet verified.)</span></li>
+    <li><b>SCRUM-3 (Dashboard):</b> post-login identity display (name — real, working), post-login page load time (real, working, approximated via Navigation Timing), unauthenticated-checkout gate as a proxy for dashboard-redirect (real, working). Order history, balance/points, and the empty-order state have <b>no equivalent on the current target</b> — confirmed by live inspection, not assumed; 5 of 8 designed test cases are <code>test.fixme()</code> for this reason, the largest gap of any story.</li>
+    <li><b>SCRUM-4 (Cart):</b> add-to-cart flow, quantity increment on repeat add (confirmed real), cart persistence across navigation (confirmed real) — the best-covered story in the backlog. Out-of-stock handling and over-stock validation have no equivalent (catalog has no out-of-stock item and no exposed stock ceiling).</li>
+    <li><b>SCRUM-5 (Checkout):</b> the full checkout → payment → confirmation flow is real and works end-to-end (confirmed live) — the most complete flow in the backlog. Duplicate-submission protection is real and automated. Card-decline logic and a tax/shipping breakdown have no equivalent (fake gateway with no real card-network validation; single summed total only). 10-minute inactivity timeout is unautomated (impractical real-time wait, same class as SCRUM-1's lockout wait).</li>
+    <li><b>SCRUM-6 (Logout):</b> session termination and redirect to <code>/login</code> (real, working); logout control present on every authenticated page (confirmed real); cart is cleared on logout, resolving this AC's own built-in ambiguity with a confirmed answer. <b>One confirmed application defect (SCRUM-8):</b> no <code>Cache-Control</code> header on authenticated pages lets the browser's back-forward cache show a stale "Logged in as" UI after logout, even though the real session is correctly terminated server-side.</li>
   </ul>
 
   <h3>Features Out-of-Scope</h3>
@@ -167,7 +167,7 @@
     <li>Real email delivery verification (SCRUM-2 AC1's "confirmation email is sent") — no mailbox-testing tooling is wired into the pipeline; this remains manual-only (TC-SCRUM-2-008).</li>
     <li>Real-time waits for time-based behavior (SCRUM-1's literal 15-minute lockout expiry, TC-SCRUM-1-008) — impractical in a normal CI run; manual/scheduled verification only.</li>
     <li>Real payment-gateway processing for SCRUM-5 — testing is limited to UI-level validation against whatever the target demo site actually accepts, not a live payment processor.</li>
-    <li><b>Known target limitations already confirmed for processed stories</b> (not gaps in this plan's scope, but confirmed absent on the current substitute targets, carried here for visibility): saucedemo.com has no dynamic failed-attempt lockout and no distinct wrong-password/unregistered-email error text (SCRUM-1, AC2–AC5 partially unverifiable — see SCRUM-7); automationexercise.com enforces no password-complexity policy and has no password-confirmation field or Terms &amp; Conditions checkbox (SCRUM-2, AC1/AC3/AC5 partially unverifiable).</li>
+    <li><b>Known target limitations confirmed across all six processed stories</b> (not gaps in this plan's scope, but confirmed absent on the current substitute targets, carried here for visibility): saucedemo.com has no dynamic failed-attempt lockout and no distinct wrong-password/unregistered-email error text (SCRUM-1, AC2–AC5 partially unverifiable — see SCRUM-7); automationexercise.com enforces no password-complexity policy and has no password-confirmation field or Terms &amp; Conditions checkbox (SCRUM-2); automationexercise.com has no account-dashboard/order-history feature at all (SCRUM-3, the largest gap in the backlog); its catalog has no out-of-stock item and no exposed stock ceiling (SCRUM-4); it has no real payment gateway or tax/shipping breakdown (SCRUM-5).</li>
   </ul>
 
   <h3>Test Objectives</h3>
@@ -212,15 +212,16 @@
   <ul>
     <li><b>Automation stack:</b> Playwright <code>1.61.1</code> (<code>@playwright/test</code> <code>^1.48.0</code> pinned in <code>package.json</code>), Node <code>v24.12.0</code>, TypeScript <code>^5.6.0</code>.</li>
     <li><b>Browser matrix:</b> Chromium desktop only (<code>devices['Desktop Chrome']</code>), per <code>playwright.config.ts</code>. No Firefox/WebKit/mobile projects configured.</li>
-    <li><b>Default base URL:</b> <code>https://www.saucedemo.com</code> (<code>playwright.config.ts</code>), overridden per story via <code>BASE_URL</code> where the default doesn't match the story's actual target — SCRUM-2's suite runs against <code>https://www.automationexercise.com</code> instead.</li>
-    <li><b>Per-story target status:</b> SCRUM-1 → saucedemo.com (confirmed reachable). SCRUM-2 → automationexercise.com (confirmed reachable). SCRUM-3–6 → target not yet confirmed; originally-specified <code>demo.nopcommerce.com</code> is known bot-blocked and will need a substitute decided before automation begins, per the pipeline's target-application-risk rule.</li>
-    <li><b>Test accounts:</b> SCRUM-1 needs a dedicated, disposable account for lockout testing (must not be shared). SCRUM-2 needs disposable email addresses per registration run.</li>
+    <li><b>Default base URL:</b> <code>https://www.automationexercise.com</code> (<code>playwright.config.ts</code>) — the whole backlog now runs on a single, unified target. SCRUM-1 was retargeted from saucedemo.com to automationexercise.com in this revision specifically to remove that inconsistency; saucedemo.com is no longer used anywhere in this project.</li>
+    <li><b>Per-story target status:</b> SCRUM-1–6 → automationexercise.com (confirmed reachable, validated independently for each story). Originally-specified <code>demo.nopcommerce.com</code> remains bot-blocked — reconfirmed a fourth time (HTTP 403, Cloudflare "Just a moment..." interstitial) as of this revision.</li>
+    <li><b>Test accounts:</b> SCRUM-1 needs a dedicated, disposable account for lockout testing (must not be shared). SCRUM-2–6 each self-provision a fresh disposable account per test run, since automationexercise.com has no fixed demo credentials — see <code>tests/regression/fixtures/signup-test-data.ts</code>, <code>auth-flow.ts</code>, and <code>checkout-flow.ts</code>.</li>
+    <li><b>Test suite structure:</b> <code>tests/smoke/</code> — one hand-maintained end-to-end journey test (register → login → cart → checkout → logout), runs first. <code>tests/regression/&lt;STORY&gt;/</code> — the full, exhaustive per-story suite. Regression is skipped entirely if smoke fails (Playwright project <code>dependencies</code> in <code>playwright.config.ts</code>); CI mirrors this with a <code>needs: smoke</code> job gate.</li>
     <li><b>Reporting/output:</b> Playwright HTML report (<code>reports/html</code>), JSON results (<code>reports/results.json</code>), Allure results (<code>allure-results/</code>).</li>
     <li><b>Jira:</b> Cloud site <code>nikhiljsupekar.atlassian.net</code>, project <code>SCRUM</code>, accessed via Atlassian MCP.</li>
   </ul>
 
   <h3>Staffing &amp; Training</h3>
-  <p>Execution is performed by eight specialized AI agents (below); no additional headcount is required to run the pipeline itself. A human QA/engineering reviewer is needed for: approving this plan, deciding on substitute targets when the specified one is unreachable, and resolving every <code>REQUIRES_HUMAN_REVIEW</code> escalation (two open so far — see <a href="#execution">Risks</a>).</p>
+  <p>Execution is performed by eight specialized AI agents (below); no additional headcount is required to run the pipeline itself. A human QA/engineering reviewer is needed for: approving this plan, deciding on substitute targets when the specified one is unreachable, and resolving every <code>REQUIRES_HUMAN_REVIEW</code> escalation (four open as of this revision — SCRUM-1, SCRUM-2, SCRUM-3, SCRUM-6 — plus two open bug tickets, SCRUM-7 and SCRUM-8 — see <a href="#execution">Risks</a>).</p>
 
   <h3>Roles &amp; Responsibilities</h3>
   <table>
@@ -243,20 +244,21 @@
   <h3>Schedule &amp; Milestones</h3>
   <table>
     <tr><th>Story</th><th>Current Status</th><th>Milestone</th><th>Date</th></tr>
-    <tr><td>SCRUM-1</td><td><span class="badge review">In Review</span></td><td>Full pipeline complete, 1 defect filed (SCRUM-7), awaiting human review</td><td class="pending">Not specified in Jira — confirm with Scrum Master</td></tr>
+    <tr><td>SCRUM-1</td><td><span class="badge review">In Review</span></td><td>Retargeted to automationexercise.com and re-run; same defect re-confirmed via comment on SCRUM-7 (no new ticket), awaiting human review</td><td class="pending">Not specified in Jira — confirm with Scrum Master</td></tr>
     <tr><td>SCRUM-2</td><td><span class="badge review">In Review</span></td><td>Full pipeline complete, 0 defects, awaiting human review on target gaps</td><td class="pending">Not specified in Jira — confirm with Scrum Master</td></tr>
-    <tr><td>SCRUM-3</td><td><span class="badge todo">To Do</span></td><td>Not started</td><td class="pending">Not specified in Jira — confirm with Scrum Master</td></tr>
-    <tr><td>SCRUM-4</td><td><span class="badge todo">To Do</span></td><td>Not started</td><td class="pending">Not specified in Jira — confirm with Scrum Master</td></tr>
-    <tr><td>SCRUM-5</td><td><span class="badge todo">To Do</span></td><td>Not started</td><td class="pending">Not specified in Jira — confirm with Scrum Master</td></tr>
-    <tr><td>SCRUM-6</td><td><span class="badge todo">To Do</span></td><td>Not started</td><td class="pending">Not specified in Jira — confirm with Scrum Master</td></tr>
+    <tr><td>SCRUM-3</td><td><span class="badge review">In Review</span></td><td>Full pipeline complete, 0 defects, awaiting human review on largest coverage gap in the backlog (no dashboard feature on target)</td><td class="pending">Not specified in Jira — confirm with Scrum Master</td></tr>
+    <tr><td>SCRUM-4</td><td><span class="badge done">Done</span></td><td>Full pipeline complete, 0 defects, cleanest result in the backlog</td><td class="pending">Not specified in Jira — confirm with Scrum Master</td></tr>
+    <tr><td>SCRUM-5</td><td><span class="badge done">Done</span></td><td>Full pipeline complete, 0 defects, most complete end-to-end flow confirmed (checkout → payment → confirmation)</td><td class="pending">Not specified in Jira — confirm with Scrum Master</td></tr>
+    <tr><td>SCRUM-6</td><td><span class="badge review">In Review</span></td><td>Full pipeline complete, 1 defect filed (SCRUM-8), awaiting human review</td><td class="pending">Not specified in Jira — confirm with Scrum Master</td></tr>
   </table>
+  <p class="note">All six original backlog stories completed their full pipeline run as of this revision (v2.0). The backlog's remaining open work is triaging SCRUM-7 and SCRUM-8, plus the four <code>REQUIRES_HUMAN_REVIEW</code> target-gap decisions above.</p>
 
   <h3>Test Deliverables</h3>
   <ul>
     <li><code>qa-artifacts/&lt;STORY&gt;/</code> — requirement analysis, test case design, generation summary, and QA summary per story.</li>
-    <li><code>tests/generated/&lt;STORY&gt;/*.spec.ts</code> — Playwright automation, plus shared page objects and fixtures.</li>
+    <li><code>tests/regression/&lt;STORY&gt;/*.spec.ts</code> — the full Playwright regression suite, plus shared page objects and fixtures. <code>tests/smoke/</code> — the gating end-to-end journey test.</li>
     <li><code>reports/</code> — Playwright HTML/JSON execution reports; <code>allure-results/</code> — Allure results.</li>
-    <li>Jira bug tickets for confirmed application defects (e.g. SCRUM-7).</li>
+    <li>Jira bug tickets for confirmed application defects — <a href="https://nikhiljsupekar.atlassian.net/browse/SCRUM-7">SCRUM-7</a> (SCRUM-1, no dynamic lockout) and <a href="https://nikhiljsupekar.atlassian.net/browse/SCRUM-8">SCRUM-8</a> (SCRUM-6, missing <code>Cache-Control</code> header).</li>
     <li>This document — <code>docs/test-plan.html</code> / <code>docs/test-plan.pdf</code>.</li>
   </ul>
 
@@ -264,29 +266,39 @@
   <table>
     <tr><th style="width:26%">Risk</th><th>Severity</th><th>Mitigation</th></tr>
     <tr>
-      <td>Originally-specified target (<code>demo.nopcommerce.com</code>) blocks headless/automated browsers — confirmed on both SCRUM-1 and SCRUM-2.</td>
+      <td>Originally-specified target (<code>demo.nopcommerce.com</code>) blocks headless/automated browsers — confirmed independently four times now, across SCRUM-1 (twice, including after retargeting) and SCRUM-2.</td>
       <td><span class="badge high">High</span></td>
-      <td>Pipeline rule requires confirming target reachability before generating automation; stop and ask before silently swapping targets. SCRUM-1 and SCRUM-2 already re-pointed to saucedemo.com / automationexercise.com respectively with human confirmation.</td>
+      <td>Pipeline rule requires confirming target reachability before generating automation; stop and ask before silently swapping targets. The entire backlog (SCRUM-1–6) now runs on one unified substitute, automationexercise.com.</td>
     </tr>
     <tr>
-      <td>Public demo targets don't implement every acceptance criterion (no dynamic lockout on saucedemo.com — filed as <a href="https://nikhiljsupekar.atlassian.net/browse/SCRUM-7">SCRUM-7</a>; no password policy/T&amp;C/confirmation field on automationexercise.com).</td>
+      <td>automationexercise.com doesn't implement every acceptance criterion for SCRUM-1 either — no dynamic lockout (filed/tracked as <a href="https://nikhiljsupekar.atlassian.net/browse/SCRUM-7">SCRUM-7</a>, re-confirmed on this target via comment), no distinct wrong-password/unregistered-email error text, no password show/hide toggle, no password policy/T&amp;C/confirmation field (SCRUM-2). <b>Confirmed: unifying the target onto automationexercise.com did not close SCRUM-1's gaps</b> — it carried them forward with different wording, and removed the one partial lockout-adjacent proxy account saucedemo.com had.</td>
       <td><span class="badge high">High</span></td>
-      <td>Unverifiable criteria are never marked as passing — cases are held as <code>test.fixme()</code> with a reason, application defects are filed to Jira, and both stories are flagged <code>REQUIRES_HUMAN_REVIEW</code> pending a target/AC decision.</td>
+      <td>Unverifiable criteria are never marked as passing — cases are held as <code>test.fixme()</code> with a reason, application defects are filed/commented to Jira, and affected stories are flagged <code>REQUIRES_HUMAN_REVIEW</code> pending a target/AC decision. Standing recommendation, now stronger: a purpose-built target would resolve this same gap-class across SCRUM-1, SCRUM-3, SCRUM-4, and SCRUM-5 simultaneously.</td>
     </tr>
     <tr>
-      <td>SCRUM-3–6 have no confirmed reachable target yet; may hit the same bot-blocking issue as SCRUM-1/2.</td>
+      <td>automationexercise.com has no account-dashboard/order-history feature at all (SCRUM-3) — the largest single coverage gap in the backlog, 5 of 8 designed test cases blocked.</td>
+      <td><span class="badge high">High</span></td>
+      <td>Held as <code>test.fixme()</code>, not silently skipped. Standing recommendation carried since SCRUM-3: a purpose-built target (or small mock app) would resolve this and the SCRUM-4/5 gaps below permanently, rather than story-by-story.</td>
+    </tr>
+    <tr>
+      <td>Missing <code>Cache-Control</code> header on authenticated pages lets the browser's back-forward cache show a stale "Logged in as" UI after logout (SCRUM-6, AC2) — confirmed real via response-header inspection, not assumed.</td>
       <td><span class="badge med">Medium</span></td>
-      <td>Confirm reachability during each story's Analysis stage before test generation, per the pipeline's target-application-risk rule; reuse an already-validated target (saucedemo.com/automationexercise.com) where the story's domain overlaps.</td>
+      <td>Filed as <a href="https://nikhiljsupekar.atlassian.net/browse/SCRUM-8">SCRUM-8</a>. Root cause is narrow and confirmed: the underlying session is correctly terminated server-side (verified via fresh reload and the checkout gate); this is a caching-header fix, not a full auth-bypass.</td>
+    </tr>
+    <tr>
+      <td>automationexercise.com's catalog has no out-of-stock product and exposes no stock ceiling (SCRUM-4); its payment gateway is fake with no real decline logic and no tax/shipping breakdown (SCRUM-5).</td>
+      <td><span class="badge med">Medium</span></td>
+      <td>Held as <code>test.fixme()</code> per case. Both stories' core functionality (add-to-cart, quantity, persistence, payment-and-confirmation, duplicate-submission protection) is otherwise fully real and passing — these are narrower, well-scoped gaps.</td>
     </tr>
     <tr>
       <td>Public demo sites are shared, mutable state — data can be reset or altered by other users, risking flaky results outside the team's control.</td>
       <td><span class="badge med">Medium</span></td>
-      <td>Use dedicated/disposable test accounts for stateful flows (e.g. lockout testing) rather than shared demo accounts.</td>
+      <td>Use dedicated/disposable test accounts for stateful flows (e.g. lockout testing, registration) rather than shared demo accounts — every SCRUM-2–6 test self-provisions a fresh account per run.</td>
     </tr>
     <tr>
-      <td>Real-time waits (e.g. SCRUM-1's literal 15-minute lockout expiry) are impractical to automate in CI.</td>
+      <td>Real-time waits (e.g. SCRUM-1's literal 15-minute lockout expiry, SCRUM-5's 10-minute payment timeout) are impractical to automate in CI.</td>
       <td><span class="badge low">Low</span></td>
-      <td>Carried as manual/scheduled verification (TC-SCRUM-1-008) rather than blocking the automated suite.</td>
+      <td>Carried as manual/scheduled verification (TC-SCRUM-1-008, TC-SCRUM-5-007) rather than blocking the automated suite.</td>
     </tr>
   </table>
 </section>
@@ -295,6 +307,21 @@
   <h2><span class="num">7.</span>Revision History</h2>
   <table>
     <tr><th style="width:12%">Version</th><th style="width:16%">Date</th><th>Change</th></tr>
+    <tr>
+      <td>v2.2</td>
+      <td>2026-08-04</td>
+      <td>Introduced a real smoke/regression split. <code>tests/generated/</code> renamed to <code>tests/regression/</code> (all per-story specs, page objects, and fixtures unchanged in content, just the containing folder). New <code>tests/smoke/</code> holds one hand-maintained end-to-end journey test (register → login → cart → checkout → logout), reusing the same page objects as regression. <code>playwright.config.ts</code> now defines <code>smoke</code> and <code>regression</code> as Playwright projects, with regression declaring a <code>dependencies: ['smoke']</code> relationship — <code>npx playwright test</code> runs smoke first and skips regression entirely on smoke failure, natively. CI (<code>qa-pipeline.yml</code>) mirrors this with two jobs and a <code>needs: smoke</code> gate. The redundant <code>@smoke</code> tag was removed from the six individual regression tests that carried it, since the dedicated smoke suite is now the authoritative definition.</td>
+    </tr>
+    <tr>
+      <td>v2.1</td>
+      <td>2026-08-04</td>
+      <td>SCRUM-1 retargeted from saucedemo.com to automationexercise.com and re-run through the full pipeline, unifying the entire backlog onto one target (<code>playwright.config.ts</code>'s default <code>baseURL</code> updated to match; the saucedemo-specific <code>LoginPage.ts</code> and <code>test-data.ts</code> retired). <b>Key finding: unification did not close SCRUM-1's gaps</b> — AC2/AC3's indistinct errors and AC4's missing lockout persist on the new target, and the new target has no equivalent to saucedemo's <code>locked_out_user</code> proxy account. The AC4 re-failure was correctly recognized as the same defect already tracked by SCRUM-7 and added as a comment there, not filed as a duplicate ticket — the Bug Creator Agent's dedup rule working as intended across a target change.</td>
+    </tr>
+    <tr>
+      <td>v2.0</td>
+      <td>2026-08-04</td>
+      <td>Full backlog run: SCRUM-3, SCRUM-4, SCRUM-5, and SCRUM-6 each completed the full seven-stage per-story pipeline (all six original backlog stories are now processed). Two new application defects confirmed and filed: <a href="https://nikhiljsupekar.atlassian.net/browse/SCRUM-8">SCRUM-8</a> (missing <code>Cache-Control</code> header, SCRUM-6/AC2). One automation bug found and healed per story (SCRUM-3's locator strict-mode violation, SCRUM-5's currency-parsing regex) — zero product-behavior changes made to hide either. Before continuing past SCRUM-4, independently re-verified at user request that <code>demo.nopcommerce.com</code> remains bot-blocked (third confirmation). Updated Test Items, Features In/Out-of-Scope, Environmental Needs, Schedule, Staffing, and Risks &amp; Contingencies throughout to reflect real, live-confirmed target behavior rather than "not yet verified" placeholders.</td>
+    </tr>
     <tr>
       <td>v1.2</td>
       <td>2026-08-03</td>

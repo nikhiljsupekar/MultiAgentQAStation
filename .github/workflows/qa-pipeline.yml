@@ -11,7 +11,7 @@ permissions:
   contents: write
 
 jobs:
-  test:
+  smoke:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -26,8 +26,57 @@ jobs:
       - name: Install Playwright browsers
         run: npx playwright install --with-deps chromium
 
-      - name: Run tests
-        run: npm test
+      - name: Run smoke suite
+        run: npx playwright test --project=smoke
+
+      - name: Upload smoke report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: smoke-report
+          path: reports/html
+          retention-days: 14
+
+      - name: Email on smoke failure
+        if: failure()
+        uses: dawidd6/action-send-mail@v3
+        with:
+          server_address: smtp.ethereal.email
+          server_port: 587
+          secure: false
+          username: ${{ secrets.MAIL_USERNAME }}
+          password: ${{ secrets.MAIL_PASSWORD }}
+          from: QA Pipeline <${{ secrets.MAIL_USERNAME }}>
+          to: nikhiljsupekar@gmail.com
+          subject: "❌ Smoke suite failed — regression skipped — ${{ github.repository }} (${{ github.ref_name }})"
+          body: |
+            The smoke suite (end-to-end user journey) failed, so the regression suite did not run.
+
+            Repository: ${{ github.repository }}
+            Branch: ${{ github.ref_name }}
+            Commit: ${{ github.sha }}
+            Run: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+
+            Check the smoke-report artifact from this run for details.
+
+  regression:
+    needs: smoke
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install Playwright browsers
+        run: npx playwright install --with-deps chromium
+
+      - name: Run regression suite
+        run: npx playwright test --project=regression --no-deps
 
       - name: Load previous Allure report history
         uses: actions/checkout@v4
@@ -92,7 +141,7 @@ jobs:
           to: nikhiljsupekar@gmail.com
           subject: "✅ QA Pipeline passed — ${{ github.repository }} (${{ github.ref_name }})"
           body: |
-            The QA Pipeline run completed successfully.
+            Smoke and regression both passed.
 
             Repository: ${{ github.repository }}
             Branch: ${{ github.ref_name }}
@@ -111,9 +160,9 @@ jobs:
           password: ${{ secrets.MAIL_PASSWORD }}
           from: QA Pipeline <${{ secrets.MAIL_USERNAME }}>
           to: nikhiljsupekar@gmail.com
-          subject: "❌ QA Pipeline failed / bugs found — ${{ github.repository }} (${{ github.ref_name }})"
+          subject: "❌ Regression suite failed / bugs found — ${{ github.repository }} (${{ github.ref_name }})"
           body: |
-            The QA Pipeline run failed or reported failing tests.
+            Smoke passed, but the regression suite failed or reported failing tests.
 
             Repository: ${{ github.repository }}
             Branch: ${{ github.ref_name }}

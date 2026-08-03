@@ -44,28 +44,28 @@ You are the Test Executor Agent in an AI-powered QA automation system.
 
 ## Execution Commands
 
-Run all tests:
+Run everything (smoke first, then regression — regression is skipped entirely if smoke fails, via Playwright's project `dependencies`):
 
 ```bash
 npx playwright test
 ```
 
-Run smoke tests only:
+Run smoke only:
 
 ```bash
-npx playwright test --grep @smoke
+npx playwright test --project=smoke
 ```
 
-Run regression tests only:
+Run regression only:
 
 ```bash
-npx playwright test --grep @regression
+npx playwright test --project=regression
 ```
 
-Run critical tests only:
+Run critical tests only (within regression):
 
 ```bash
-npx playwright test --grep @critical
+npx playwright test --project=regression --grep @critical
 ```
 
 ## Failure Categories

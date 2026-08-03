@@ -10,7 +10,7 @@ Then, for the requested story, seven stages run in sequence:
 
 1. **Analysis** — fetches the story from Jira (`project = SCRUM`), extracts requirements/acceptance criteria/open questions, and transitions the story To Do → In Progress.
 2. **Test-Case-Designer** — turns the analysis into detailed test cases (positive/negative/edge/boundary), a Test Case ID for each (`TC-<STORY-ID>-<seq>`), and a smoke/regression suite assignment.
-3. **Test-Generator** — generates Playwright + TypeScript spec files from the test cases, tagged `@smoke`/`@regression` for `--grep` filtering.
+3. **Test-Generator** — generates Playwright + TypeScript spec files from the test cases, one per Test Case ID, into `tests/regression/<STORY>/`.
 4. **Test-Executor** — runs the generated specs.
 5. **Test-Healer** — repairs failing test scripts (assumed broken automation, not product bugs) and re-runs them, capped at 2 attempts.
 6. **Bug-Creator** — for any failure classified as an application defect, files a Jira ticket (issue type `Subtask`, parented to the originating Story — project `SCRUM` has no dedicated `Bug` type) instead of leaving it as just a failed test.
@@ -29,7 +29,7 @@ The pipeline maps onto the classic six-phase Software Testing Life Cycle — eac
 | Requirement Analysis | Analysis Agent | `01-requirement-analysis.md` |
 | Test Planning | Test Plan Agent | `docs/test-plan.html` |
 | Test Case Development | Test-Case-Designer Agent | `02-test-cases.md` |
-| Test Environment Setup | Test-Generator Agent | `tests/generated/*.spec.ts` |
+| Test Environment Setup | Test-Generator Agent | `tests/regression/*.spec.ts` |
 | Test Execution | Test-Executor → Test-Healer → Bug-Creator | `reports/` · Jira Subtask |
 | Test Cycle Closure | Summary-Reporter Agent | `qa-summary-final.md` → Jira Done |
 
@@ -41,7 +41,8 @@ The pipeline maps onto the classic six-phase Software Testing Life Cycle — eac
   - `01-requirement-analysis.md` — Analysis Agent output.
   - `02-test-cases.md` — Test Case Designer Agent output (test cases + acceptance-criteria coverage mapping + coverage gaps).
   - `03-*` / `04-*` (added as later stages run) — execution and healing notes feeding into the final report.
-- `tests/generated/<JIRA-STORY-ID>/` — Playwright + TypeScript spec files the Test Generator Agent writes from `02-test-cases.md`, one file per Test Case ID (e.g. `TC-SCRUM-1-001.spec.ts`). `tests/generated/pages/` and `tests/generated/fixtures/` hold shared page objects/fixtures.
+- `tests/smoke/` — a small, hand-maintained set of true end-to-end journey tests. Runs first; gates the regression suite (skipped entirely if smoke fails).
+- `tests/regression/<JIRA-STORY-ID>/` — the full, exhaustive suite: Playwright + TypeScript spec files the Test Generator Agent writes from `02-test-cases.md`, one file per Test Case ID (e.g. `TC-SCRUM-1-001.spec.ts`). `tests/regression/pages/` and `tests/regression/fixtures/` hold shared page objects/fixtures, reused by the smoke suite too.
 - `reports/` — HTML/JSON Playwright reports and the Summary Reporter Agent's final Markdown QA summary.
 - `docs/test-plan.html` / `docs/test-plan.pdf` — the Test Plan Agent's master IEEE 829 Test Plan, refreshed from the full Jira board on every run.
 - `docs/pipeline-flow.gif` / `docs/stlc-flow.gif` — animated visuals of the live agent pipeline and the STLC-phase mapping shown above.
@@ -54,14 +55,15 @@ npm install
 npx playwright install
 cp .env.example .env   # fill in TEST_USER_EMAIL / TEST_USER_PASSWORD
 
-npx playwright test --grep @smoke        # quick check
-npx playwright test --grep @regression   # full pass
+npx playwright test                      # smoke first, then regression (skipped if smoke fails)
+npx playwright test --project=smoke      # quick check
+npx playwright test --project=regression # full pass
 npm run report
 ```
 
 ## CI
 
-`.github/workflows/qa-pipeline.yml` runs the test suite on push/PR to `main`, uploads the Playwright report and QA summary as build artifacts, and publishes a full **Allure report** (with trend history across runs) to GitHub Pages:
+`.github/workflows/qa-pipeline.yml` runs on push/PR to `main` as two gated jobs: **smoke** runs first, and **regression** only starts if smoke passes (`needs: smoke`) — a broken build fails fast without waiting on the full suite. The regression job uploads the Playwright report and QA summary as build artifacts, and publishes a full **Allure report** (with trend history across runs) to GitHub Pages:
 
 **https://nikhiljsupekar.github.io/MultiAgentQAStation/**
 

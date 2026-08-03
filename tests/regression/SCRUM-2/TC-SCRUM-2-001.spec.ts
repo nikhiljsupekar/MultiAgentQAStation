@@ -5,7 +5,7 @@ import { signupTestData, uniqueEmail } from '../fixtures/signup-test-data';
 // Jira Story: SCRUM-2
 // Acceptance Criteria: AC1
 
-test('TC-SCRUM-2-001 - Valid registration succeeds @smoke @regression', async ({ page }) => {
+test('TC-SCRUM-2-001 - Valid registration succeeds @regression', async ({ page }) => {
   const signup = new SignupPage(page);
   await signup.goto();
   await signup.startSignup(signupTestData.validName, uniqueEmail('happy'));
