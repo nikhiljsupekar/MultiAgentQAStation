@@ -2,6 +2,7 @@ node_modules/
 test-results/
 reports/html/
 reports/results.json
+reports/monocart/
 playwright-report/
 allure-results/
 allure-report/

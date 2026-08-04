@@ -65,7 +65,7 @@ npm run report
 
 ## CI
 
-`.github/workflows/qa-pipeline.yml` runs on push/PR to `main` as two gated jobs: **smoke** runs first, and **regression** only starts if smoke passes (`needs: smoke`) — a broken build fails fast without waiting on the full suite. The regression job uploads the Playwright report and QA summary as build artifacts, and publishes a full **Allure report** (with trend history across runs) to GitHub Pages:
+`.github/workflows/qa-pipeline.yml` runs on push/PR to `main` as two gated jobs: **smoke** runs first, and **regression** only starts if smoke passes (`needs: smoke`) — a broken build fails fast without waiting on the full suite. Every run produces three reports: the built-in Playwright HTML report, a [Monocart](https://github.com/cenfun/monocart-reporter) report (`reports/monocart/`, a modern single-file sortable/filterable view, uploaded as a build artifact), and a full **Allure report** (with trend history across runs) published to GitHub Pages:
 
 **https://nikhiljsupekar.github.io/MultiAgentQAStation/**
 

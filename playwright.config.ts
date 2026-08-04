@@ -10,6 +10,10 @@ export default defineConfig({
     ['json', { outputFile: 'reports/results.json' }],
     ['list'],
     ['allure-playwright', { outputFolder: 'allure-results', suiteTitle: false }],
+    // Second reporter, run side by side with Allure for comparison - a
+    // single, self-contained HTML file with a more modern chart/tree UI.
+    // Unlike Allure it has no built-in multi-run trend history.
+    ['monocart-reporter', { outputFile: 'reports/monocart/index.html' }],
   ],
   use: {
     baseURL: process.env.BASE_URL || 'https://www.automationexercise.com',
