@@ -2,6 +2,8 @@
 
 Turns a Jira story (project `SCRUM`, space "QA Testing") into executed, working Playwright/TypeScript tests and a QA summary report, via an eight-agent pipeline.
 
+![Multi-Agent QA Station — full end-to-end journey complete](docs/linkedin-part4-card.png)
+
 ## Pipeline
 
 **Stage 0 — Test Plan** runs first, before any story is touched, and is the one agent that isn't scoped to a single story. It queries every issue on the Jira `SCRUM` board directly — To Do, In Progress, In Review, Done, all of it, not just stories the pipeline has already processed — and produces a single, versioned, IEEE 829-aligned master Test Plan for the whole application: [`docs/test-plan.html`](docs/test-plan.html) / [`docs/test-plan.pdf`](docs/test-plan.pdf). It's read-only against Jira and never transitions a story.
