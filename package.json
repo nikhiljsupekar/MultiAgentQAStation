@@ -9,12 +9,16 @@
     "test:regression": "playwright test --project=regression",
     "test:headed": "playwright test --headed",
     "report": "playwright show-report reports/html",
-    "report:monocart": "monocart show-report reports/monocart/index.html"
+    "report:monocart": "monocart show-report reports/monocart/index.html",
+    "gateway": "node gateway/server.cjs",
+    "dashboard": "node scripts/build-dashboard.cjs",
+    "db:backfill": "node db/backfill.cjs"
   },
   "devDependencies": {
     "@playwright/test": "^1.48.0",
     "allure-commandline": "^2.43.0",
     "allure-playwright": "^3.10.2",
+    "express": "^5.2.1",
     "monocart-reporter": "^2.12.4",
     "typescript": "^5.6.0"
   }

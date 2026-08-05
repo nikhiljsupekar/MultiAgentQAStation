@@ -27,6 +27,18 @@ Follow these seven files in order. Each stage's output is the next stage's input
 6. `.claude/agents/bugcreator.md` — only for failures classified as `Application Bug` / `APPLICATION_BUG` by step 4 or step 5. Files a Jira ticket (issue type `Subtask`, parented to the Story) for each confirmed application defect. Skip if no application defects were found.
 7. `.claude/agents/summary-reporter.md` — produces the final `qa-artifacts/<STORY>/0X-qa-summary-final.md`, includes any Bug Creator ticket keys, and transitions the Jira story to Done or In Review.
 
+## Data & Knowledge layer — record every run, not just the markdown narrative
+
+`qa-artifacts/*.md` is the human-readable narrative; `db/qastation.db` (SQLite via `node:sqlite`, see `db/client.cjs`) is the queryable system of record the dashboard and gateway both read from. After each pipeline invocation completes stage 7, record what happened:
+
+```bash
+node db/client.cjs run:start <STORY> full-pipeline
+node db/client.cjs decision:log <STORY> "<Agent Name>" "<one-line decision summary>" <0|1 requires-human-review>
+node db/client.cjs run:finish <run_id> completed "<Final QA Status>"
+```
+
+For test-case-level and coverage-snapshot detail beyond what the CLI's quick commands cover, use `db/client.cjs`'s exported functions (`upsertTestCase`, `recordExecution`, `recordDefect`, `recordCoverageSnapshot`) directly, the same way `db/backfill.cjs` does — that file is the reference example. Then regenerate the dashboard: `npm run dashboard` (writes `docs/dashboard.html`).
+
 ## Cross-cutting rules (not owned by any single agent)
 
 - **Retry cap**: steps 4 and 5 may loop at most twice (Executor → Healer → Executor → Healer → Executor) before step 5 must stop attempting fixes and escalate any still-failing test as `REQUIRES_HUMAN_REVIEW` in the final report.
@@ -43,5 +55,9 @@ Follow these seven files in order. Each stage's output is the next stage's input
 - `tests/regression/pages/`, `tests/regression/fixtures/` — shared Page Objects and test data, reused across stories and by the smoke suite.
 - `tests/smoke/` — a small, hand-maintained set of true end-to-end journey tests (not per-story generated output). Runs first; regression is skipped entirely if smoke fails (Playwright project `dependencies` in `playwright.config.ts`).
 - `reports/` — Playwright HTML/JSON output.
+- `db/qastation.db` — the Data & Knowledge layer's system of record (runs, test cases, executions, defects, coverage snapshots, agent decisions). See `db/schema.sql`.
+- `docs/dashboard.html` — the Presentation layer, generated from the database via `npm run dashboard`.
+- `docs/governance-policy.md` — the Monitoring & Governance layer's policy document.
+- `gateway/` — the API Gateway layer (`npm run gateway`): authenticated read API over the database, plus a trigger-queue webhook. See `gateway/README.md` for what it can and can't do.
 
 See [`qa-artifacts/SCRUM-1/`](../../../qa-artifacts/SCRUM-1/) for a complete, real example of everything this pipeline produces for one story.

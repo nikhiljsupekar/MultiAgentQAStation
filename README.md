@@ -37,6 +37,20 @@ The pipeline maps onto the classic six-phase Software Testing Life Cycle — eac
 
 ![STLC phases mapped onto the pipeline](docs/stlc-flow.gif)
 
+## Architecture layers
+
+Mapped against a standard enterprise agentic-AI reference architecture — what's real in each layer, not aspirational:
+
+| Layer | What's here |
+|---|---|
+| **Presentation** | [`docs/dashboard.html`](docs/dashboard.html) — static, generated from the database (`npm run dashboard`), same no-live-server pattern as `test-plan.html`. |
+| **API Gateway** | [`gateway/`](gateway/) — a local Express server: API-key auth, per-IP rate limiting, structured request logging, a read API over the database, and a trigger-queue webhook (`npm run gateway`). See [`gateway/README.md`](gateway/README.md) for the one thing it honestly can't do. |
+| **AI Orchestration** | `.claude/skills/multi-agent-qa/SKILL.md` — the fixed 8-stage sequence, cross-cutting rules, retry caps. |
+| **LLM Intelligence** | Claude, playing each of the 8 agent personas in `.claude/agents/*.md` sequentially in one session — see `docs/architecture.md` for the honest limitation (no true parallel subagent dispatch today). |
+| **Enterprise API Integration** | Jira Cloud via Atlassian MCP (search/read/create/transition/comment) and GitHub Actions/GitHub API. |
+| **Data & Knowledge** | [`db/qastation.db`](db/) — SQLite (`node:sqlite`, no native dependency) tracking runs, test cases, executions, defects, and coverage snapshots. `db/schema.sql` / `db/client.cjs` / `db/backfill.cjs`. |
+| **Monitoring & Governance** | [`docs/governance-policy.md`](docs/governance-policy.md) — the guardrails that already exist behaviorally in the agent files (Bug-Creator can never close/transition an issue, target switches need human approval, retry caps), stated as one versioned policy — plus the `agent_decisions` table as an auditable decision log, surfaced on the dashboard. |
+
 ## Project layout
 
 - `qa-artifacts/<JIRA-STORY-ID>/` — the pipeline's per-story working output, one numbered file per stage:
@@ -49,6 +63,11 @@ The pipeline maps onto the classic six-phase Software Testing Life Cycle — eac
 - `docs/test-plan.html` / `docs/test-plan.pdf` — the Test Plan Agent's master IEEE 829 Test Plan, refreshed from the full Jira board on every run.
 - `docs/pipeline-flow.gif` / `docs/stlc-flow.gif` — animated visuals of the live agent pipeline and the STLC-phase mapping shown above.
 - `requirements/` — reserved for any requirement supplied as a local file instead of a Jira story (not used for Jira-sourced stories like SCRUM-1..6, since those are read live from Jira).
+- `db/` — the Data & Knowledge layer: `schema.sql`, `client.cjs` (data access + CLI), `backfill.cjs` (seeds real SCRUM-1..6 history), `qastation.db` (SQLite file, committed as the live system of record).
+- `gateway/` — the API Gateway layer: `server.cjs` (Express, auth, rate limiting, read API, trigger webhook), `README.md` (endpoints + honest limitations).
+- `scripts/build-dashboard.cjs` — generates `docs/dashboard.html` from the database.
+- `docs/dashboard.html` — the Presentation layer.
+- `docs/governance-policy.md` — the Monitoring & Governance layer's policy document.
 
 ## Local usage
 
@@ -61,6 +80,10 @@ npx playwright test                      # smoke first, then regression (skipped
 npx playwright test --project=smoke      # quick check
 npx playwright test --project=regression # full pass
 npm run report
+
+npm run db:backfill    # (re)seed db/qastation.db from known SCRUM-1..6 history
+npm run dashboard      # regenerate docs/dashboard.html from the database
+npm run gateway        # start the local API gateway on :4400
 ```
 
 ## CI

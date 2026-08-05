@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Multi-Agent QA Station — Live Dashboard</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  :root{
+    --navy:#0b1f4d; --blue:#123a8f; --ink:#1a2233; --sub:#54607a; --line:#dde3ee; --bg:#ffffff; --panel:#f6f8fc;
+    --good:#0ca30c; --critical:#d03b3b; --muted:#898781; --warning:#fab219;
+  }
+  *{box-sizing:border-box}
+  body{margin:0; background:var(--bg); color:var(--ink); font:15px/1.6 -apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif}
+  .wrap{max-width:1000px; margin:0 auto; padding:0 28px 80px}
+  header.cover{
+    background:linear-gradient(120deg, var(--navy) 0%, var(--blue) 100%); color:#fff;
+    padding:40px 28px; margin-bottom:32px;
+  }
+  header.cover .inner{max-width:1000px; margin:0 auto}
+  header.cover .eyebrow{font-size:12.5px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; opacity:.9; margin:0 0 8px}
+  header.cover h1{margin:0 0 8px; font-size:27px}
+  header.cover .sub{margin:0; font-size:14px; opacity:.9}
+
+  .stats{display:grid; grid-template-columns:repeat(5,1fr); gap:14px; margin:-38px 0 34px; position:relative; z-index:2}
+  .stat{background:#fff; border:1px solid var(--line); border-radius:12px; padding:16px 18px; box-shadow:0 8px 24px rgba(11,31,77,.08)}
+  .stat b{display:block; font-size:26px; font-weight:800; color:var(--navy)}
+  .stat span{font-size:11.5px; color:var(--sub); font-weight:600; text-transform:uppercase; letter-spacing:.02em}
+
+  section{margin-bottom:40px}
+  h2{font-size:18px; margin:0 0 14px; padding-bottom:8px; border-bottom:2px solid var(--blue)}
+
+  .chart-card{background:#fcfcfb; border:1px solid var(--line); border-radius:12px; padding:20px}
+  .legend{display:flex; gap:18px; margin-bottom:14px; font-size:12.5px; color:var(--sub); font-weight:600}
+  .legend span{display:inline-flex; align-items:center; gap:6px}
+  .legend i{width:10px; height:10px; border-radius:3px; display:inline-block}
+  .seg{cursor:pointer}
+  #tooltip{
+    position:fixed; display:none; background:#1a2233; color:#fff; font-size:12px; padding:6px 10px;
+    border-radius:6px; pointer-events:none; z-index:50; white-space:nowrap;
+  }
+
+  table{width:100%; border-collapse:collapse; font-size:13px; margin-top:16px}
+  th,td{text-align:left; padding:8px 10px; border-bottom:1px solid var(--line)}
+  th{background:var(--panel); color:var(--sub); font-weight:600; font-size:11px; text-transform:uppercase; letter-spacing:.02em}
+  .ink-good{color:var(--good); font-weight:700}
+  .ink-critical{color:var(--critical); font-weight:700}
+  .ink-muted{color:var(--muted); font-weight:600}
+
+  .badge{display:inline-block; padding:2px 9px; border-radius:99px; font-size:11px; font-weight:700; white-space:nowrap}
+  .badge-done{background:#e4f7ea; color:#186a3a}
+  .badge-review{background:#fff6dd; color:#8a5a00}
+  .badge-todo{background:#eef1f6; color:#48526b}
+  .badge-warning{background:#fff3cf; color:#7a5200}
+  .badge-medium{background:#fff6dd; color:#8a5a00}
+  .badge-high{background:#fdeaea; color:#a3231f}
+
+  .defect-card{border:1px solid var(--line); border-radius:12px; padding:16px 18px; margin-bottom:12px; background:#fff}
+  .defect-card.is-dup{opacity:.7}
+  .defect-head{display:flex; align-items:center; gap:8px; margin-bottom:8px}
+  .jira-key{font-weight:800; color:var(--navy); font-size:13px}
+  .defect-summary{margin:0 0 6px; font-weight:600}
+  .defect-meta, .defect-root{margin:2px 0; font-size:12.5px; color:var(--sub)}
+
+  footer{padding-top:18px; border-top:1px solid var(--line); color:var(--sub); font-size:12px; display:flex; justify-content:space-between}
+</style>
+</head>
+<body>
+
+<header class="cover">
+  <div class="inner">
+    <p class="eyebrow">Data &amp; Knowledge Layer · Presentation Layer</p>
+    <h1>Multi-Agent QA Station — Live Dashboard</h1>
+    <p class="sub">Generated from <code>db/qastation.db</code> · 2026-08-05 15:55 UTC</p>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="stats">
+    <div class="stat"><b>6</b><span>Jira Stories</span></div>
+    <div class="stat"><b>46</b><span>Test Cases</span></div>
+    <div class="stat"><b>27</b><span>Automated</span></div>
+    <div class="stat"><b>92.6%</b><span>Pass Rate</span></div>
+    <div class="stat"><b>2</b><span>Open Defects</span></div>
+  </div>
+
+  <section>
+    <h2>Test Execution by Story</h2>
+    <div class="chart-card">
+      <div class="legend">
+        <span><i style="background:#0ca30c"></i>Pass</span>
+        <span><i style="background:#d03b3b"></i>Fail</span>
+        <span><i style="background:#898781"></i>Not automated (fixme / manual)</span>
+      </div>
+      <svg viewBox="0 0 782 282" width="100%" style="max-width:782px" role="img" aria-label="Test execution by story"><line x1="92" y1="20" x2="92" y2="272" stroke="#c3c2b7" stroke-width="1"></line><text x="80" y="45" text-anchor="end" font-size="13" font-weight="600" fill="#0b0b0b">SCRUM-1</text><g class="seg" data-story="SCRUM-1" data-label="pass" data-value="6">
+        <rect x="92" y="30" width="330.72727272727275" height="22" rx="0" fill="#0ca30c"></rect>
+      </g><text x="257.3636363636364" y="45" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">6</text><g class="seg" data-story="SCRUM-1" data-label="fail" data-value="1">
+        <rect x="424.72727272727275" y="30" width="53.45454545454545" height="22" rx="0" fill="#d03b3b"></rect>
+      </g><text x="451.4545454545455" y="45" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">1</text><g class="seg" data-story="SCRUM-1" data-label="skip" data-value="2">
+        <rect x="480.1818181818182" y="30" width="110.9090909090909" height="22" rx="4" fill="#898781"></rect>
+      </g><text x="535.6363636363636" y="45" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">2</text><text x="724" y="45" font-size="12" fill="#52514e">9 total</text><text x="80" y="87" text-anchor="end" font-size="13" font-weight="600" fill="#0b0b0b">SCRUM-2</text><g class="seg" data-story="SCRUM-2" data-label="pass" data-value="4">
+        <rect x="92" y="72" width="219.8181818181818" height="22" rx="0" fill="#0ca30c"></rect>
+      </g><text x="201.9090909090909" y="87" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">4</text><g class="seg" data-story="SCRUM-2" data-label="skip" data-value="7">
+        <rect x="313.8181818181818" y="72" width="388.1818181818182" height="22" rx="0" fill="#898781"></rect>
+      </g><text x="507.9090909090909" y="87" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">7</text><text x="724" y="87" font-size="12" fill="#52514e">11 total</text><text x="80" y="129" text-anchor="end" font-size="13" font-weight="600" fill="#0b0b0b">SCRUM-3</text><g class="seg" data-story="SCRUM-3" data-label="pass" data-value="3">
+        <rect x="92" y="114" width="164.36363636363637" height="22" rx="0" fill="#0ca30c"></rect>
+      </g><text x="174.1818181818182" y="129" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">3</text><g class="seg" data-story="SCRUM-3" data-label="skip" data-value="5">
+        <rect x="258.3636363636364" y="114" width="277.27272727272725" height="22" rx="0" fill="#898781"></rect>
+      </g><text x="397" y="129" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">5</text><text x="724" y="129" font-size="12" fill="#52514e">8 total</text><text x="80" y="171" text-anchor="end" font-size="13" font-weight="600" fill="#0b0b0b">SCRUM-4</text><g class="seg" data-story="SCRUM-4" data-label="pass" data-value="5">
+        <rect x="92" y="156" width="275.27272727272725" height="22" rx="0" fill="#0ca30c"></rect>
+      </g><text x="229.63636363636363" y="171" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">5</text><g class="seg" data-story="SCRUM-4" data-label="skip" data-value="2">
+        <rect x="369.27272727272725" y="156" width="110.9090909090909" height="22" rx="0" fill="#898781"></rect>
+      </g><text x="424.7272727272727" y="171" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">2</text><text x="724" y="171" font-size="12" fill="#52514e">7 total</text><text x="80" y="213" text-anchor="end" font-size="13" font-weight="600" fill="#0b0b0b">SCRUM-5</text><g class="seg" data-story="SCRUM-5" data-label="pass" data-value="4">
+        <rect x="92" y="198" width="219.8181818181818" height="22" rx="0" fill="#0ca30c"></rect>
+      </g><text x="201.9090909090909" y="213" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">4</text><g class="seg" data-story="SCRUM-5" data-label="skip" data-value="3">
+        <rect x="313.8181818181818" y="198" width="166.36363636363637" height="22" rx="0" fill="#898781"></rect>
+      </g><text x="397" y="213" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">3</text><text x="724" y="213" font-size="12" fill="#52514e">7 total</text><text x="80" y="255" text-anchor="end" font-size="13" font-weight="600" fill="#0b0b0b">SCRUM-6</text><g class="seg" data-story="SCRUM-6" data-label="pass" data-value="3">
+        <rect x="92" y="240" width="164.36363636363637" height="22" rx="0" fill="#0ca30c"></rect>
+      </g><text x="174.1818181818182" y="255" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">3</text><g class="seg" data-story="SCRUM-6" data-label="fail" data-value="1">
+        <rect x="258.3636363636364" y="240" width="53.45454545454545" height="22" rx="4" fill="#d03b3b"></rect>
+      </g><text x="285.0909090909091" y="255" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">1</text><text x="724" y="255" font-size="12" fill="#52514e">4 total</text></svg>
+    </div>
+    <table>
+      <tr><th>Story</th><th>Title</th><th>Jira Status</th><th>Final QA Status</th><th>Test Cases</th><th>Automated</th><th>Pass</th><th>Fail</th><th>Skip</th></tr>
+      <tr>
+      <td><b>SCRUM-1</b></td>
+      <td>User can log in with valid credentials</td>
+      <td><span class="badge badge-review">In Review</span></td>
+      <td>REQUIRES HUMAN REVIEW</td>
+      <td>9</td>
+      <td>7</td>
+      <td class="ink-good">6</td>
+      <td class="ink-critical">1</td>
+      <td class="ink-muted">2</td>
+    </tr>
+<tr>
+      <td><b>SCRUM-2</b></td>
+      <td>New user can create an account</td>
+      <td><span class="badge badge-review">In Review</span></td>
+      <td>REQUIRES HUMAN REVIEW</td>
+      <td>11</td>
+      <td>4</td>
+      <td class="ink-good">4</td>
+      <td class="ink-critical">0</td>
+      <td class="ink-muted">7</td>
+    </tr>
+<tr>
+      <td><b>SCRUM-3</b></td>
+      <td>User can view their personalized dashboard after login</td>
+      <td><span class="badge badge-review">In Review</span></td>
+      <td>REQUIRES HUMAN REVIEW</td>
+      <td>8</td>
+      <td>3</td>
+      <td class="ink-good">3</td>
+      <td class="ink-critical">0</td>
+      <td class="ink-muted">5</td>
+    </tr>
+<tr>
+      <td><b>SCRUM-4</b></td>
+      <td>User can add a product to the cart</td>
+      <td><span class="badge badge-done">Done</span></td>
+      <td>PASS WITH ISSUES</td>
+      <td>7</td>
+      <td>5</td>
+      <td class="ink-good">5</td>
+      <td class="ink-critical">0</td>
+      <td class="ink-muted">2</td>
+    </tr>
+<tr>
+      <td><b>SCRUM-5</b></td>
+      <td>User can complete checkout with a valid payment method</td>
+      <td><span class="badge badge-done">Done</span></td>
+      <td>PASS WITH ISSUES</td>
+      <td>7</td>
+      <td>4</td>
+      <td class="ink-good">4</td>
+      <td class="ink-critical">0</td>
+      <td class="ink-muted">3</td>
+    </tr>
+<tr>
+      <td><b>SCRUM-6</b></td>
+      <td>User can log out of their account</td>
+      <td><span class="badge badge-review">In Review</span></td>
+      <td>REQUIRES HUMAN REVIEW</td>
+      <td>4</td>
+      <td>4</td>
+      <td class="ink-good">3</td>
+      <td class="ink-critical">1</td>
+      <td class="ink-muted">0</td>
+    </tr>
+    </table>
+  </section>
+
+  <section>
+    <h2>Defects Found by the Pipeline</h2>
+    
+    <div class="defect-card ">
+      <div class="defect-head">
+        <span class="jira-key">SCRUM-7</span>
+        <span class="badge badge-medium">Medium</span>
+        
+      </div>
+      <p class="defect-summary">Account is never locked after 5 consecutive failed login attempts (AC4)</p>
+      <p class="defect-meta"><b>Story:</b> SCRUM-1 &nbsp;·&nbsp; <b>Test Case:</b> TC-SCRUM-1-009 &nbsp;·&nbsp; <b>Status:</b> To Do</p>
+      <p class="defect-root"><b>Root cause:</b> No dynamic attempt-counting/lockout mechanism on the target application</p>
+    </div>
+
+    <div class="defect-card ">
+      <div class="defect-head">
+        <span class="jira-key">SCRUM-8</span>
+        <span class="badge badge-medium">Medium</span>
+        
+      </div>
+      <p class="defect-summary">No Cache-Control header on authenticated pages — back button after logout shows stale &quot;Logged in as&quot; UI (AC2)</p>
+      <p class="defect-meta"><b>Story:</b> SCRUM-6 &nbsp;·&nbsp; <b>Test Case:</b> TC-SCRUM-6-002 &nbsp;·&nbsp; <b>Status:</b> To Do</p>
+      <p class="defect-root"><b>Root cause:</b> Missing Cache-Control header lets the browser bfcache restore stale authenticated UI after logout; underlying session is correctly terminated server-side.</p>
+    </div>
+  </section>
+
+  <section>
+    <h2>Agent Decisions &amp; Governance Log</h2>
+    <p style="color:var(--sub); font-size:13px; margin-top:-6px">Monitoring &amp; Governance layer — an auditable trace of what each agent decided, independent of the qa-artifacts narrative.</p>
+    <table>
+      <tr><th>Story</th><th>Agent</th><th>Decision</th><th>Outcome</th></tr>
+      
+    <tr>
+      <td>SCRUM-2</td>
+      <td>Analysis Agent</td>
+      <td>demo.nopcommerce.com confirmed bot-blocked again; switched to automationexercise.com per user decision.</td>
+      <td><span class="badge badge-warning">⚠ Human review</span></td>
+    </tr>
+
+    <tr>
+      <td>SCRUM-1</td>
+      <td>Analysis Agent</td>
+      <td>Retargeted from saucedemo.com to automationexercise.com to unify the backlog on one target, per explicit user request.</td>
+      <td><span class="badge badge-done">✓ Autonomous</span></td>
+    </tr>
+
+    <tr>
+      <td>SCRUM-1</td>
+      <td>Bug Creator Agent</td>
+      <td>TC-SCRUM-1-009 re-failure recognized as the same defect as SCRUM-7 (dedup check on parent+label); added a comment instead of filing a duplicate ticket.</td>
+      <td><span class="badge badge-done">✓ Autonomous</span></td>
+    </tr>
+
+    <tr>
+      <td>SCRUM-3</td>
+      <td>Test Case Designer Agent</td>
+      <td>No dashboard/order-history feature exists on target; 5 of 8 test cases marked test.fixme() rather than fabricating coverage.</td>
+      <td><span class="badge badge-warning">⚠ Human review</span></td>
+    </tr>
+
+    <tr>
+      <td>SCRUM-6</td>
+      <td>Test Healer Agent</td>
+      <td>TC-SCRUM-6-002 failure root-caused to missing Cache-Control header - a genuine application defect, not an automation bug; no healing attempted, escalated to Bug Creator.</td>
+      <td><span class="badge badge-warning">⚠ Human review</span></td>
+    </tr>
+
+    <tr>
+      <td>SCRUM-1</td>
+      <td>Analysis Agent</td>
+      <td>demo.nopcommerce.com confirmed bot-blocked (HTTP 403); switched to saucedemo.com per user decision.</td>
+      <td><span class="badge badge-warning">⚠ Human review</span></td>
+    </tr>
+    </table>
+  </section>
+
+  <footer>
+    <span>Claude Code · Jira MCP · Playwright · SQLite (node:sqlite) · GitHub Actions</span>
+    <span>github.com/nikhiljsupekar/MultiAgentQAStation</span>
+  </footer>
+</div>
+
+<div id="tooltip"></div>
+<script>
+  var tooltip = document.getElementById('tooltip');
+  document.querySelectorAll('.seg').forEach(function (el) {
+    el.addEventListener('mousemove', function (e) {
+      var story = el.getAttribute('data-story');
+      var label = el.getAttribute('data-label');
+      var value = el.getAttribute('data-value');
+      tooltip.textContent = story + ' — ' + label + ': ' + value;
+      tooltip.style.left = (e.clientX + 12) + 'px';
+      tooltip.style.top = (e.clientY + 12) + 'px';
+      tooltip.style.display = 'block';
+    });
+    el.addEventListener('mouseleave', function () { tooltip.style.display = 'none'; });
+  });
+</script>
+</body>
+</html>

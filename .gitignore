@@ -3,6 +3,10 @@ test-results/
 reports/html/
 reports/results.json
 reports/monocart/
+db/*.db-journal
+db/*.db-wal
+db/*.db-shm
+monocart-report/
 playwright-report/
 allure-results/
 allure-report/

@@ -15,7 +15,22 @@
       "mcp__claude_ai_Atlassian_Rovo__transitionJiraIssue",
       "Bash(node \"C:\\\\Users\\\\nikhi\\\\AppData\\\\Local\\\\Temp\\\\claude\\\\c--Users-nikhi-MultiAgentQAStation\\\\2ed555b7-d447-47da-8023-ef89b5344a8b\\\\scratchpad\\\\inspect-login.js\")",
       "Bash(node _inspect-login.cjs)",
-      "Bash(node _inspect-saucedemo.cjs)"
+      "Bash(node _inspect-saucedemo.cjs)",
+      "Bash(node -e \"const {DatabaseSync} = require\\('node:sqlite'\\); console.log\\('node:sqlite available'\\); const db = new DatabaseSync\\(':memory:'\\); db.exec\\('CREATE TABLE t\\(id INTEGER\\)'\\); console.log\\('works fine'\\);\")",
+      "Bash(rm -f db/qastation.db)",
+      "Bash(node db/client.cjs stats)",
+      "Bash(node db/backfill.cjs)",
+      "Bash(node scripts/build-dashboard.cjs)",
+      "Bash(node _shot-dashboard.cjs)",
+      "Bash(curl -s http://localhost:4400/health)",
+      "Bash(curl -s -w \"\\\\nHTTP:%{http_code}\\\\n\" http://localhost:4400/api/stats)",
+      "Bash(curl -s -w \"\\\\nHTTP:%{http_code}\\\\n\" -H \"x-api-key: dev-only-local-key\" http://localhost:4400/api/stats)",
+      "Bash(curl -s -H \"x-api-key: dev-only-local-key\" http://localhost:4400/api/stories)",
+      "Bash(curl -s -H \"x-api-key: dev-only-local-key\" http://localhost:4400/api/defects)",
+      "Bash(curl -s -w \"\\\\nHTTP:%{http_code}\\\\n\" -X POST -H \"x-api-key: dev-only-local-key\" -H \"Content-Type: application/json\" -d '{\"storyId\":\"SCRUM-3\",\"source\":\"manual-test\"}' http://localhost:4400/webhook/trigger)",
+      "Bash(curl -s -w \"\\\\nHTTP:%{http_code}\\\\n\" -X POST -H \"x-api-key: dev-only-local-key\" -H \"Content-Type: application/json\" -d '{\"storyId\":\"nope\"}' http://localhost:4400/webhook/trigger)",
+      "Bash(node _shot-part5-card.cjs)",
+      "Bash(node _shot-dashboard-full.cjs)"
     ],
     "additionalDirectories": [
       "C:\\Users\\nikhi\\MultiAgentQAStation\\.claude\\skills",
