@@ -96,8 +96,8 @@
   <h1>Master Test Plan — E-Commerce QA Automation</h1>
   <p class="subtitle"><code style="background:rgba(255,255,255,.18);color:#fff">TP-SCRUM-MASTER</code> &nbsp;·&nbsp; Jira <code style="background:rgba(255,255,255,.18);color:#fff">SCRUM</code> ("QA Testing" space)</p>
   <div class="meta">
-    <div><b>v2.2</b>Version</div>
-    <div><b>2026-08-04</b>Last Updated</div>
+    <div><b>v2.3</b>Version</div>
+    <div><b>2026-08-06</b>Last Updated</div>
     <div><b>9</b>Jira Issues On Board</div>
     <div><b>6</b>Stories In Scope</div>
     <div><b>Test Plan Agent</b>Produced By</div>
@@ -121,7 +121,7 @@
   <h2><span class="num">1.</span>Administrative Overview</h2>
 
   <h3>Test Plan ID &amp; Title</h3>
-  <p><code>TP-SCRUM-MASTER</code> — <b>"Master Test Plan — E-Commerce QA Automation"</b> — <b>v2.2</b>, last updated <b>2026-08-04</b>. One master plan, refreshed at the start of every pipeline run against the live Jira board (see <a href="#revisions">Revision History</a>).</p>
+  <p><code>TP-SCRUM-MASTER</code> — <b>"Master Test Plan — E-Commerce QA Automation"</b> — <b>v2.3</b>, last updated <b>2026-08-06</b>. One master plan, refreshed at the start of every pipeline run against the live Jira board (see <a href="#revisions">Revision History</a>).</p>
 
   <h3>Introduction</h3>
   <p>This plan governs QA for the applications under test driven by the Jira <code>SCRUM</code> project ("QA Testing" space): a set of e-commerce user-journey stories — login, registration, dashboard, cart, checkout, and logout. The stories were originally written against <code>demo.nopcommerce.com</code>, but that target blocks headless/automated browsers (independently reconfirmed a third time as of this revision — HTTP 403, Cloudflare interstitial), so every story has been re-pointed at a reachable public demo target (see <a href="#resources">Environmental Needs</a>). Testing is performed by an eight-agent AI pipeline: this Test Plan Agent runs first against the whole board, followed by a seven-stage per-story pipeline (Analysis → Test Case Design → Test Generation → Execution → Healing → Bug Filing → Summary Reporting). <b>As of this revision, all six original backlog stories have completed a full pipeline run</b> — two new application defects were found and filed (SCRUM-7, SCRUM-8) in addition to the target-substitution gaps documented throughout this plan.</p>
@@ -307,6 +307,11 @@
   <h2><span class="num">7.</span>Revision History</h2>
   <table>
     <tr><th style="width:12%">Version</th><th style="width:16%">Date</th><th>Change</th></tr>
+    <tr>
+      <td>v2.3</td>
+      <td>2026-08-06</td>
+      <td>Routine Stage 0 board refresh (no specific downstream story named in this invocation). Re-queried the full Jira <code>SCRUM</code> board via MCP, read-only — snapshot unchanged from v2.2: 8 issues total (SCRUM-1, SCRUM-2, SCRUM-3, SCRUM-6 still <span class="badge review" style="padding:1px 7px">In Review</span>; SCRUM-4, SCRUM-5 still <span class="badge done" style="padding:1px 7px">Done</span>; bug subtasks SCRUM-7 and SCRUM-8 still <span class="badge todo" style="padding:1px 7px">To Do</span>/unresolved). Re-checked <code>qa-artifacts/</code> (all six stories still carry the same 01–04/05 local artifacts) and <code>playwright.config.ts</code> (baseURL, browser projects, and the smoke/regression project split all unchanged since v2.2). No Jira issue was transitioned, commented on, or otherwise modified by this read-only run. No content changes were needed beyond this entry and the version/date bump — this revision reconfirms the plan is current rather than superseding any prior finding.</td>
+    </tr>
     <tr>
       <td>v2.2</td>
       <td>2026-08-04</td>
