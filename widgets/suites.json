@@ -1,1 +1,1 @@
-{"total":1,"items":[{"uid":"bb6240c2fff231ec36d273da94f87961","name":"regression","statistic":{"failed":2,"broken":0,"skipped":19,"passed":26,"unknown":0,"total":47}}]}
+{"total":1,"items":[{"uid":"bb6240c2fff231ec36d273da94f87961","name":"regression","statistic":{"failed":1,"broken":0,"skipped":19,"passed":27,"unknown":0,"total":47}}]}
