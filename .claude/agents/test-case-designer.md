@@ -1,6 +1,7 @@
 ---
 name: Test Case Designer Agent
 description: Convert Jira requirements and acceptance criteria into comprehensive positive, negative, edge, and boundary test cases.
+tools: Read, Write, Glob, mcp__claude_ai_Atlassian_Rovo__getJiraIssue
 ---
 
 # Role

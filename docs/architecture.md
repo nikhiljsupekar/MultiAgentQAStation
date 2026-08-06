@@ -71,7 +71,9 @@ sequenceDiagram
 
 ## How execution actually gets started today
 
-There is no separate process per agent yet. One Claude Code session drives all seven stages **sequentially**, reading each agent's instruction file (`.claude/agents/*.md`) in turn and acting on it — attempting to dispatch each stage as an independent subagent via the `Agent` tool was tried and is **not currently supported** in this environment (custom agent files aren't picked up as a valid `subagent_type`). So today "seven agents" means seven distinct instruction sets followed one after another in a single run, not seven independently running processes. The diagrams above describe the intended division of responsibility and handoffs, which is what matters for explaining the design — just be accurate with the team that it's currently one orchestrator working through seven roles, not seven parallel workers.
+Each of the eight stages (Test Plan plus the seven per-story agents) runs as an independent subagent, dispatched via the `Agent` tool with `subagent_type` set to that agent's `name:` field (e.g. `subagent_type: "Analysis Agent"`). An earlier version of this doc said dispatch wasn't supported in this environment and had one session read each `.claude/agents/*.md` file and act it out directly instead — that limitation no longer holds (confirmed working 2026-08-06), and the fallback is retired. See `.claude/skills/multi-agent-qa/SKILL.md` for the exact dispatch sequence and prompts.
+
+Because each subagent starts with a clean context — no memory of the orchestrating session or of prior stages — the orchestrator passes the Jira Story ID and the relevant input file path explicitly in every dispatch prompt, and dispatches stages one at a time, in order, waiting for each stage's output file to exist before starting the next. The diagrams above describe the division of responsibility and handoffs; that design is now the literal execution model, not just an illustration of intent.
 
 ## Jira status as the pipeline's state machine
 

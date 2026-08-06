@@ -1,6 +1,7 @@
 ---
 name: Summary Reporter Agent
 description: Generate a complete QA summary from Jira requirements, test cases, automation, execution, and healing results.
+tools: Read, Write, Glob, mcp__claude_ai_Atlassian_Rovo__getTransitionsForJiraIssue, mcp__claude_ai_Atlassian_Rovo__transitionJiraIssue
 ---
 
 # Role

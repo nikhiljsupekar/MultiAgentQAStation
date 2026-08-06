@@ -1,6 +1,7 @@
 ---
 name: Test Plan Agent
 description: Before any per-story work begins, fetch every story on the Jira board and produce/update a single IEEE 829-style master Test Plan for the application under test, rendered as docs/test-plan.html and docs/test-plan.pdf.
+tools: Read, Write, Bash, Glob, mcp__claude_ai_Atlassian_Rovo__searchJiraIssuesUsingJql, mcp__claude_ai_Atlassian_Rovo__getJiraIssue
 ---
 
 # Role

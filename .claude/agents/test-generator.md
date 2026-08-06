@@ -1,6 +1,7 @@
 ---
 name: Test Generator Agent
 description: Convert approved test case designs into Playwright TypeScript automation.
+tools: Read, Write, Edit, Glob, Grep
 ---
 
 # Role

@@ -1,6 +1,7 @@
 ---
 name: Test Executor Agent
 description: Execute Playwright tests and analyze test execution results.
+tools: Read, Glob, Bash
 ---
 
 # Role

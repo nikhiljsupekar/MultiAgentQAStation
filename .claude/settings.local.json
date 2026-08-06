@@ -30,7 +30,22 @@
       "Bash(curl -s -w \"\\\\nHTTP:%{http_code}\\\\n\" -X POST -H \"x-api-key: dev-only-local-key\" -H \"Content-Type: application/json\" -d '{\"storyId\":\"SCRUM-3\",\"source\":\"manual-test\"}' http://localhost:4400/webhook/trigger)",
       "Bash(curl -s -w \"\\\\nHTTP:%{http_code}\\\\n\" -X POST -H \"x-api-key: dev-only-local-key\" -H \"Content-Type: application/json\" -d '{\"storyId\":\"nope\"}' http://localhost:4400/webhook/trigger)",
       "Bash(node _shot-part5-card.cjs)",
-      "Bash(node _shot-dashboard-full.cjs)"
+      "Bash(node _shot-dashboard-full.cjs)",
+      "Bash(git commit -m ' *)",
+      "Bash(python3 -c ' *)",
+      "Bash(perl --version)",
+      "Bash(node build.js)",
+      "Bash(node -e \"const {chromium}=require\\('playwright'\\); console.log\\(chromium.executablePath\\(\\)\\)\")",
+      "Bash(node \"C:/Users/nikhi/AppData/Local/Temp/claude/c--Users-nikhi-MultiAgentQAStation/9b14fe36-c137-40d1-9a39-537916d557f1/scratchpad/make-pdf.js\")",
+      "Bash(cp \"C:/Users/nikhi/AppData/Local/Temp/claude/c--Users-nikhi-MultiAgentQAStation/9b14fe36-c137-40d1-9a39-537916d557f1/scratchpad/make-pdf.js\" \"c:/Users/nikhi/MultiAgentQAStation/scratch-make-pdf.js\")",
+      "Bash(node scratch-make-pdf.js)",
+      "WebFetch(domain:support.smartbear.com)",
+      "Bash(node --check \"C:/Users/nikhi/AppData/Local/Temp/claude/c--Users-nikhi-MultiAgentQAStation/9b14fe36-c137-40d1-9a39-537916d557f1/scratchpad/zephyr-extract.mjs\")",
+      "Edit(/.claude/skills/multi-agent-qa/**)",
+      "mcp__claude_ai_Atlassian_Rovo__searchJiraIssuesUsingJql",
+      "Bash(node \"C:\\\\Users\\\\nikhi\\\\AppData\\\\Local\\\\Temp\\\\claude\\\\c--Users-nikhi-MultiAgentQAStation\\\\9b14fe36-c137-40d1-9a39-537916d557f1\\\\scratchpad\\\\gen-pdf.cjs\")",
+      "Bash(node gen-pdf-throwaway.cjs)",
+      "Bash(git add *)"
     ],
     "additionalDirectories": [
       "C:\\Users\\nikhi\\MultiAgentQAStation\\.claude\\skills",

@@ -7,25 +7,29 @@ description: Turns a Jira story (project SCRUM, space "QA Testing") into designe
 
 Orchestrates a Jira story through eight agent roles, each defined in its own file under `.claude/agents/`. This skill is the entry point and sequencing logic — it does not duplicate each agent's detailed instructions; read the agent files themselves for that.
 
-## How this actually executes today
+## How this executes
 
-There is no working subagent dispatch for these files in this environment — `Agent` with a custom `subagent_type` (e.g. `analysis`) fails with "Agent type not found." So: **read each `.claude/agents/*.md` file in turn and act out that role directly**, in sequence, in the current session. Do not attempt to dispatch them as independent subagents. See `docs/architecture.md` for the full explanation and diagrams.
+Dispatch each stage as an independent subagent via the `Agent` tool, using that agent's `name:` field as `subagent_type` (e.g. `subagent_type: "Analysis Agent"`, `subagent_type: "Test Plan Agent"`). Dispatch is supported in this environment — confirmed working 2026-08-06. (An earlier version of this doc said dispatch failed with "Agent type not found" and had the orchestrator read each `.claude/agents/*.md` file and act it out directly in the current session instead — that limitation no longer holds, and the workaround is retired. See `docs/architecture.md` for the full history and diagrams.)
+
+Each subagent starts with a **clean context**: no memory of this conversation, of prior stages, or of anything outside its own `.claude/agents/*.md` file plus whatever you put in the dispatch prompt. So every dispatch prompt must be self-contained — always state the Jira Story ID explicitly, and always give the exact file path(s) the stage needs as input (each agent file describes what to *do* with that input, not where to find it, since that used to rely on implicit same-session continuity).
+
+Run stages **in foreground, one at a time, in the order below** (`run_in_background: false`). Never dispatch the next stage before the current one's output file exists on disk, and never fan stages out in parallel — each stage's output is a hard input dependency for the next.
 
 ## Stage 0 — Board-wide Test Planning (runs first, every invocation)
 
-`.claude/agents/test-planner.md` — before touching the requested story's own pipeline (before Analysis, before Test Case Design, before Execution), fetch **every** story currently on the Jira `SCRUM` board ("QA Testing" space), regardless of status (To Do / In Progress / In Review / Done), directly via Jira MCP. Merge that board-wide view with whatever richer detail already exists locally in `qa-artifacts/<STORY>/` for stories previously processed, then update the single master Test Plan: `docs/test-plan.html` and `docs/test-plan.pdf`. This stage never touches Jira status and does not require the requested story to have been analyzed yet — it runs even on a story that's never been through the pipeline before.
+Dispatch `subagent_type: "Test Plan Agent"` before touching the requested story's own pipeline (before Analysis, before Test Case Design, before Execution). Prompt: fetch **every** story currently on the Jira `SCRUM` board ("QA Testing" space), regardless of status (To Do / In Progress / In Review / Done), and update the single master Test Plan (`docs/test-plan.html` / `docs/test-plan.pdf`), merging in whatever richer detail already exists locally in `qa-artifacts/<STORY>/` for stories previously processed. This stage never touches Jira status and does not require the requested story to have been analyzed yet — it runs even on a story that's never been through the pipeline before.
 
 ## Sequence (per-story, runs after Stage 0, for the specific story requested)
 
-Follow these seven files in order. Each stage's output is the next stage's input — do not skip a stage or start one before the previous stage's output file exists.
+Dispatch these seven subagents in order. Each stage's output file must exist before the next stage is dispatched; give each dispatch prompt the Jira Story ID and the exact input path called out below.
 
-1. `.claude/agents/analysis.md` — reads the Jira story, produces `qa-artifacts/<STORY>/01-requirement-analysis.md`, transitions the story To Do → In Progress.
-2. `.claude/agents/test-case-designer.md` — produces `qa-artifacts/<STORY>/02-test-cases.md`.
-3. `.claude/agents/test-generator.md` — produces `tests/regression/<STORY>/*.spec.ts` and `qa-artifacts/<STORY>/03-test-generation-summary.md`.
-4. `.claude/agents/test-executor.md` — runs the suite, produces results.
-5. `.claude/agents/test-healer.md` — only if step 4 has real failures. Skip straight to step 6 if everything passed.
-6. `.claude/agents/bugcreator.md` — only for failures classified as `Application Bug` / `APPLICATION_BUG` by step 4 or step 5. Files a Jira ticket (issue type `Subtask`, parented to the Story) for each confirmed application defect. Skip if no application defects were found.
-7. `.claude/agents/summary-reporter.md` — produces the final `qa-artifacts/<STORY>/0X-qa-summary-final.md`, includes any Bug Creator ticket keys, and transitions the Jira story to Done or In Review.
+1. **`subagent_type: "Analysis Agent"`** — prompt: process Jira Story `<STORY>`. Produces `qa-artifacts/<STORY>/01-requirement-analysis.md`; transitions the story To Do → In Progress.
+2. **`subagent_type: "Test Case Designer Agent"`** — prompt: process Jira Story `<STORY>`; its requirement analysis is at `qa-artifacts/<STORY>/01-requirement-analysis.md`. Produces `qa-artifacts/<STORY>/02-test-cases.md`.
+3. **`subagent_type: "Test Generator Agent"`** — prompt: process Jira Story `<STORY>`; its test case design is at `qa-artifacts/<STORY>/02-test-cases.md`. Produces `tests/regression/<STORY>/*.spec.ts` and `qa-artifacts/<STORY>/03-test-generation-summary.md`.
+4. **`subagent_type: "Test Executor Agent"`** — prompt: run the suite for Jira Story `<STORY>` (specs at `tests/regression/<STORY>/`, plus `tests/smoke/`). Produces execution results and Playwright reports.
+5. **`subagent_type: "Test Healer Agent"`** — only if step 4 reported real failures; skip straight to step 6 if everything passed. Prompt: heal the failing tests for `<STORY>`, including the failed test names, error messages, and evidence paths (screenshots/traces) that step 4 reported.
+6. **`subagent_type: "Bug Creator Agent"`** — only for failures classified `Application Bug` / `APPLICATION_BUG` by step 4 or step 5; skip if none. Prompt: file a Jira ticket for each confirmed defect, including the Story ID, Test Case ID, and evidence from steps 4/5.
+7. **`subagent_type: "Summary Reporter Agent"`** — prompt: compile the final report for `<STORY>`, pointing it at `01-requirement-analysis.md`, `02-test-cases.md`, `03-test-generation-summary.md`, the execution results from step 4, the healing results from step 5 (if it ran), and any Bug Creator ticket keys from step 6 (if it ran). Produces `qa-artifacts/<STORY>/0X-qa-summary-final.md`; transitions the Jira story to Done or In Review.
 
 ## Data & Knowledge layer — record every run, not just the markdown narrative
 
