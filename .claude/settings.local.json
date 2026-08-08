@@ -45,7 +45,13 @@
       "mcp__claude_ai_Atlassian_Rovo__searchJiraIssuesUsingJql",
       "Bash(node \"C:\\\\Users\\\\nikhi\\\\AppData\\\\Local\\\\Temp\\\\claude\\\\c--Users-nikhi-MultiAgentQAStation\\\\9b14fe36-c137-40d1-9a39-537916d557f1\\\\scratchpad\\\\gen-pdf.cjs\")",
       "Bash(node gen-pdf-throwaway.cjs)",
-      "Bash(git add *)"
+      "Bash(git add *)",
+      "Bash(git push *)",
+      "Bash(node \"C:\\\\Users\\\\nikhi\\\\AppData\\\\Local\\\\Temp\\\\claude\\\\c--Users-nikhi-MultiAgentQAStation\\\\9b14fe36-c137-40d1-9a39-537916d557f1\\\\scratchpad\\\\update-test-plan.js\")",
+      "Bash(node \"C:\\\\Users\\\\nikhi\\\\AppData\\\\Local\\\\Temp\\\\claude\\\\c--Users-nikhi-MultiAgentQAStation\\\\9b14fe36-c137-40d1-9a39-537916d557f1\\\\scratchpad\\\\html-to-pdf.js\")",
+      "Bash(git -C \"c:\\\\Users\\\\nikhi\\\\MultiAgentQAStation\" status --short docs/)",
+      "Bash(tee \"C:\\\\Users\\\\nikhi\\\\AppData\\\\Local\\\\Temp\\\\claude\\\\c--Users-nikhi-MultiAgentQAStation\\\\9b14fe36-c137-40d1-9a39-537916d557f1\\\\scratchpad\\\\scrum10-run.log\")",
+      "Bash(node -e ' *)"
     ],
     "additionalDirectories": [
       "C:\\Users\\nikhi\\MultiAgentQAStation\\.claude\\skills",

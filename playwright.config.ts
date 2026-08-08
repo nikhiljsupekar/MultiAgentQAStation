@@ -2,6 +2,10 @@ import { defineConfig, devices } from '@playwright/test';
 
 export default defineConfig({
   testDir: './tests',
+  // Runs after all reporters (incl. monocart-reporter) have received onEnd(), so run-scoped
+  // fixture cleanup (see tests/global-teardown.ts, TC-SCRUM-10-012) can't race their attachment
+  // processing.
+  globalTeardown: './tests/global-teardown.ts',
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,
