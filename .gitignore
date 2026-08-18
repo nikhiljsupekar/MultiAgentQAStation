@@ -11,6 +11,7 @@ playwright-report/
 allure-results/
 allure-report/
 allure-history/
+.features-gen/
 .env
 *.log
 .claude/scheduled_tasks.lock
